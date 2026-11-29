@@ -1,0 +1,14 @@
+<% email_meta eyebrow: "Security", reason: "Security notices about your WebhookHQ account always go to its email address.", settings: [ "Account settings", edit_user_registration_url ] -%>
+Your email is changing
+
+<% if @resource.try(:unconfirmed_email?) -%>
+Your WebhookHQ account's email is being changed. It changes once the new address is confirmed.
+
+<%= text_facts([ [ "From", @email ], [ "To", @resource.unconfirmed_email ] ]) %>
+<% else -%>
+Your WebhookHQ account's email was changed.
+
+<%= text_facts([ [ "From", @email ], [ "To", @resource.email ] ]) %>
+<% end -%>
+
+If you didn't do this, write to <%= Rails.configuration.x.support_email %> straight away.

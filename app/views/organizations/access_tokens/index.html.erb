@@ -1,0 +1,95 @@
+<% content_for :title, "Access tokens · #{current_organization.name}" %>
+<% tokens = visible_tokens.includes(:user, :created_by).order(created_at: :desc) %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Access tokens</h1>
+    <p class="wh-page-header__lead">Tokens sign in the <code>whq</code> CLI and the API to <%= current_organization.name %>.</p>
+  </div>
+</header>
+
+<div class="wh-settings">
+  <section class="wh-settings__section" aria-labelledby="new-token-title">
+    <div class="wh-settings__intro">
+      <h2 id="new-token-title">New token</h2>
+      <p>The token is shown once, right after you create it. Copy it then.</p>
+    </div>
+    <div class="wh-panel">
+      <%= form_with model: @access_token, url: organization_settings_access_tokens_url(organization_slug: current_organization),
+                    class: "wh-form", data: { turbo: false } do |f| %>
+        <%= render "shared/form_errors", record: @access_token %>
+
+        <% if current_membership.manager? %>
+          <fieldset class="wh-choices">
+            <legend class="wh-field__label">Type</legend>
+            <label class="wh-choice">
+              <%= f.radio_button :kind, "personal", checked: params.dig(:access_token, :kind) != "service" %>
+              <span class="wh-choice__title">Personal</span>
+              <span class="wh-choice__text">Acts as you, with your role. Deleted if you leave the organization.</span>
+            </label>
+            <label class="wh-choice">
+              <%= f.radio_button :kind, "service", checked: params.dig(:access_token, :kind) == "service" %>
+              <span class="wh-choice__title">Service</span>
+              <span class="wh-choice__text">Belongs to the organization, for CI and servers. Keeps working when people leave.</span>
+            </label>
+          </fieldset>
+        <% end %>
+
+        <div class="wh-form__row wh-form__row--two">
+          <div class="wh-field">
+            <%= f.label :name, class: "wh-field__label" %>
+            <%= f.text_field :name, required: true, maxlength: 60, placeholder: "MacBook, GitHub Actions…", autocomplete: "off" %>
+          </div>
+          <div class="wh-field">
+            <%= f.label :expires_in_days, "Expires after", class: "wh-field__label" %>
+            <%= f.select :expires_in_days, AccessToken::EXPIRY_OPTIONS.to_a, selected: params.dig(:access_token, :expires_in_days) || 90 %>
+          </div>
+        </div>
+
+        <div class="wh-form__actions">
+          <button type="submit" class="wh-button wh-button--primary">Create token</button>
+          <% unless current_membership.manager? %>
+            <p class="wh-field__hint">A personal token acts as you, with your role.</p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="wh-settings__section" aria-labelledby="tokens-title">
+    <div class="wh-settings__intro">
+      <h2 id="tokens-title">Tokens</h2>
+      <p>Revoke a token you no longer use; anything using it stops working immediately.</p>
+    </div>
+    <% if tokens.any? %>
+      <ul class="wh-list" role="list" aria-label="Access tokens">
+        <% tokens.each do |token| %>
+          <li class="wh-list__item">
+            <div>
+              <p class="wh-list__title">
+                <%= token.name %>
+                <span class="wh-tag"><%= token.service? ? "Service" : (token.user == current_user ? "Personal" : "#{token.user.name}'s") %></span>
+                <% if token.expired? %><span class="wh-tag wh-tag--expired">Expired</span><% end %>
+              </p>
+              <p class="wh-list__meta">
+                <%= token.token_hint %>… ·
+                <%= token.last_used_at ? "used #{time_ago_in_words(token.last_used_at)} ago" : "never used" %> ·
+                <%= token.expires_at ? "#{token.expired? ? "expired" : "expires"} #{l(token.expires_at.to_date, format: :long)}" : "no expiry" %>
+              </p>
+            </div>
+            <div class="wh-list__actions">
+              <%= button_to "Revoke", organization_settings_access_token_url(organization_slug: current_organization, id: token), method: :delete,
+                            class: "wh-button wh-button--small wh-button--danger",
+                            form: { data: { turbo_confirm: "Revoke “#{token.name}”? Anything using it stops working immediately." } } %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="wh-empty">
+        <h3 class="wh-empty__title">No tokens yet</h3>
+        <p class="wh-empty__text">Create one above, then sign in the CLI with <code>whq login</code>.</p>
+      </div>
+    <% end %>
+  </section>
+</div>

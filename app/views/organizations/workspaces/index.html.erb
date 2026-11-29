@@ -1,0 +1,36 @@
+<% content_for :title, "Workspaces · #{current_organization.name}" %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Workspaces</h1>
+    <p class="wh-page-header__lead">
+      Group endpoints by environment or project, like Production and Staging. Everyone in <%= current_organization.name %> can open them.
+    </p>
+  </div>
+  <% if current_membership.manager? %>
+    <%= link_to "New workspace", new_organization_settings_workspace_url(organization_slug: current_organization), class: "wh-button wh-button--primary" %>
+  <% end %>
+</header>
+
+<% if @workspaces.any? %>
+  <ul class="wh-list" role="list">
+    <% @workspaces.each do |workspace| %>
+      <li class="wh-list__item wh-list__item--link">
+        <div>
+          <%= link_to workspace.name, organization_workspace_url(organization_slug: current_organization, workspace_slug: workspace), class: "wh-list__title wh-stretched-link" %>
+          <p class="wh-list__meta"><%= pluralize(workspace.endpoints.size, "endpoint") %></p>
+        </div>
+        <% if current_membership.manager? %>
+          <div class="wh-list__actions">
+            <%= link_to "Settings", edit_organization_settings_workspace_url(organization_slug: current_organization, slug: workspace), class: "wh-button wh-button--small" %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <section class="wh-empty wh-empty--wide">
+    <h2 class="wh-empty__title">No workspaces yet</h2>
+    <p class="wh-empty__text">Ask an owner or admin of <%= current_organization.name %> to create one.</p>
+  </section>
+<% end %>

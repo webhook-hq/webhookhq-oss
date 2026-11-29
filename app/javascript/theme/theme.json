@@ -1,0 +1,32 @@
+{
+  "token": {
+    "colorPrimary": "#18181b",
+    "colorLink": "#18181b",
+    "colorSuccess": "#16a34a",
+    "colorError": "#dc2626",
+    "colorSuccessText": "#15803d",
+    "colorSuccessBg": "#f0fdf4",
+    "colorSuccessBorder": "#bbf7d0",
+    "colorWarningText": "#b45309",
+    "colorErrorText": "#b91c1c",
+    "colorTextTertiary": "rgba(0, 0, 0, 0.56)",
+    "colorPrimaryHover": "#3f3f46",
+    "colorPrimaryActive": "#09090b",
+    "colorPrimaryBg": "#f4f4f5",
+    "colorPrimaryBgHover": "#e4e4e7",
+    "colorPrimaryBorder": "#71717a",
+    "colorLinkHover": "#3f3f46",
+    "colorLinkActive": "#09090b",
+    "borderRadius": 6,
+    "fontFamily": "\"Geist Variable\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontFamilyCode": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+  "components": {
+    "Input": {
+      "colorBorder": "#85858c"
+    },
+    "Select": {
+      "colorBorder": "#85858c"
+    }
+  }
+}

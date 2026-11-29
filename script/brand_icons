@@ -1,0 +1,58 @@
+#!/usr/bin/env ruby
+# Draws the PNG versions of the Bracket mark (decision 0018) with headless Chrome:
+#   public/icon-bracket.png              512px, rounded corners (browsers, the web app manifest)
+#   public/apple-touch-icon-bracket.png  180px, square and opaque (iOS rounds it itself)
+#   public/icon-bracket-maskable.png     512px, square and opaque, the braces shrunk into the
+#                                        middle 80% (the manifest's maskable icon, which Android
+#                                        crops to a circle or squircle)
+#   public/email/logo-bracket.png        112px, for emails (mail apps block SVG), with a hairline
+#                                        edge so it still shows on a dark mail background
+#   tmp/brand/webhookhq-logo-github.png  1024px square, for the GitHub OAuth app (not committed)
+# public/icon-bracket.svg is the SVG favicon, kept by hand. Public files are cached for a year,
+# so a changed mark gets new file names (and spec/requests/icons_spec.rb follows).
+#   script/brand_icons            CHROME=/path/to/chrome script/brand_icons
+require "fileutils"
+require "tmpdir"
+
+ROOT = File.expand_path("..", __dir__)
+CHROME = ENV.fetch("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+BRACES = "M11.5 6.5c-2 0-3 .9-3 2.8v2.4c0 1.3-.8 2.3-2.2 2.3 1.4 0 2.2 1 2.2 2.3v2.4c0 1.9 1 2.8 3 2.8" \
+  "M16.5 6.5c2 0 3 .9 3 2.8v2.4c0 1.3.8 2.3 2.2 2.3-1.4 0-2.2 1-2.2 2.3v2.4c0 1.9-1 2.8-3 2.8".freeze
+
+# Returns the String SVG of the mark: rx is the tile's corner radius (0 for a square tile), edge
+# the hairline's colour (nil for none) and scale the size of the braces and dot (1 as drawn).
+def mark(rx:, edge: nil, scale: 1)
+  outline = edge ? %(<rect x=".25" y=".25" width="27.5" height="27.5" rx="#{rx}" fill="none" stroke="#{edge}" stroke-width=".5"/>) : ""
+  <<~SVG.delete("\n")
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+    <rect width="28" height="28" rx="#{rx}" fill="#18181b"/>#{outline}
+    <g transform="translate(14 14) scale(#{scale}) translate(-14 -14)">
+    <path d="#{BRACES}" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="14" cy="14" r="2.2" fill="#fff"/></g></svg>
+  SVG
+end
+
+ICONS = {
+  "public/icon-bracket.png" => [ 512, mark(rx: 6) ],
+  "public/apple-touch-icon-bracket.png" => [ 180, mark(rx: 0) ],
+  # The braces reach 10.8 units from the centre as drawn; the safe zone is a circle of 11.2.
+  "public/icon-bracket-maskable.png" => [ 512, mark(rx: 0, scale: 0.8) ],
+  "public/email/logo-bracket.png" => [ 112, mark(rx: 6, edge: "#3f3f46") ],
+  "tmp/brand/webhookhq-logo-github.png" => [ 1024, mark(rx: 0) ]
+}.freeze
+
+Dir.mktmpdir do |dir|
+  ICONS.each do |file, (size, svg)|
+    File.write("#{dir}/mark.svg", svg)
+    File.write("#{dir}/page.html", <<~HTML)
+      <html><head><style>html,body{margin:0;background:transparent}img{display:block;width:#{size}px;height:#{size}px}</style></head>
+      <body><img src="mark.svg" alt=""></body></html>
+    HTML
+    output = File.join(ROOT, file)
+    FileUtils.mkdir_p(File.dirname(output))
+    system(CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
+           "--force-device-scale-factor=1", "--window-size=#{size},#{size}", "--screenshot=#{output}",
+           "file://#{dir}/page.html", exception: true, err: File::NULL, out: File::NULL)
+    puts "Wrote #{file} (#{size}px)"
+  end
+end

@@ -1,0 +1,32 @@
+<% organization = @invitation.organization %>
+<% content_for :title, "Join #{organization.name}" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Join <%= organization.name %></h1>
+  <p class="wh-auth__lead">
+    <%= @invitation.invited_by ? "#{@invitation.invited_by.name} invited" : "You've been invited" %>
+    <strong><%= @invitation.email %></strong> to join as <%= role_with_article(@invitation.role) %>.
+  </p>
+</header>
+
+<% if !user_signed_in? %>
+  <%= render "devise/shared/social" %>
+  <div class="wh-form">
+    <%= link_to "Create an account", sign_up_url, class: "wh-button wh-button--primary wh-button--large wh-button--block" %>
+    <%= link_to "I already have an account", new_user_session_url, class: "wh-button wh-button--large wh-button--block" %>
+    <p class="wh-field__hint">Use <%= @invitation.email %>. The invitation only works for that address.</p>
+  </div>
+<% elsif current_user.email.casecmp?(@invitation.email) %>
+  <div class="wh-form">
+    <%= button_to "Accept invitation", accept_invitation_url(token: params[:token]),
+                  class: "wh-button wh-button--primary wh-button--large wh-button--block" %>
+    <%= button_to "Decline", invitation_url(token: params[:token]), method: :delete,
+                  class: "wh-button wh-button--large wh-button--block", form: { data: { turbo_confirm: "Decline the invitation to #{organization.name}?" } } %>
+  </div>
+<% else %>
+  <p class="wh-alert wh-alert--error" role="alert">
+    You're signed in as <%= current_user.email %>. This invitation is for <%= @invitation.email %>.
+  </p>
+  <%= button_to "Sign out and switch account", destroy_user_session_url(invitation_token: params[:token]), method: :delete,
+                class: "wh-button wh-button--large wh-button--block" %>
+<% end %>

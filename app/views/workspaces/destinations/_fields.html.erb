@@ -1,0 +1,18 @@
+<%# A destination's URL, name and headers. Locals: f (form builder for a Destination). %>
+<div class="wh-form__row wh-form__row--two">
+  <div class="wh-field">
+    <%= f.label :url, "Destination URL", class: "wh-field__label" %>
+    <%= f.url_field :url, required: true, maxlength: 2000, placeholder: "https://api.example.com/webhooks", autocomplete: "off", spellcheck: false %>
+  </div>
+  <div class="wh-field">
+    <%= f.label :name, "Name (optional)", class: "wh-field__label" %>
+    <%= f.text_field :name, maxlength: 80, placeholder: "Orders API", autocomplete: "off" %>
+  </div>
+</div>
+<p class="wh-field__hint">
+  Public servers only. To receive webhooks on your own machine, use the CLI.
+</p>
+<%= render "shared/header_rows", f:, name: "destination[header_pairs]", pairs: f.object.header_pairs, legend: "Headers (optional)",
+                                 value_placeholder: "Bearer sk_live_…",
+                                 hint: safe_join([ "Added to every request, replacing the sender's header of the same name. Headers and credentials in the URL (",
+                                                   tag.code("https://user:password@…"), ", ", tag.code("?token=…"), ") are stored encrypted." ]) %>

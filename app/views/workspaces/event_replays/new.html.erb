@@ -1,0 +1,56 @@
+<% content_for :title, "Edit and send · #{@endpoint.name}" %>
+<% event_url = organization_workspace_endpoint_event_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint, id: @event.id) %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "#{@endpoint.name} · #{event_title(@event)}", event_url %></p>
+    <h1 class="wh-page-header__title">Edit and send</h1>
+    <p class="wh-page-header__lead">Change the request, pick where it goes, and send it. The captured event stays as it is.</p>
+  </div>
+</header>
+
+<%= form_with model: @edit, scope: :edited_request,
+              url: organization_workspace_endpoint_event_replay_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                     endpoint_slug: @endpoint, event_id: @event.id),
+              class: "wh-form wh-replay", data: { turbo: false } do |f| %>
+  <%= render "shared/form_errors", record: @edit %>
+
+  <%= render "workspaces/event_replays/targets", f:, edit: @edit, tunnel: @tunnel, endpoint: @endpoint %>
+
+  <section class="wh-panel">
+    <h2 class="wh-panel__title">Request</h2>
+    <div class="wh-replay__line">
+      <div class="wh-field">
+        <%= f.label :http_method, "Method", class: "wh-field__label" %>
+        <%= f.select :http_method, EditedRequest::METHODS, { selected: @edit.http_method } %>
+      </div>
+      <div class="wh-field">
+        <%= f.label :path, "Path", class: "wh-field__label" %>
+        <%= f.text_field :path, addonBefore: "/", placeholder: "webhooks", autocomplete: "off", spellcheck: false %>
+      </div>
+      <div class="wh-field">
+        <%= f.label :query, "Query", class: "wh-field__label" %>
+        <%= f.text_field :query, addonBefore: "?", placeholder: "live=1", autocomplete: "off", spellcheck: false %>
+      </div>
+    </div>
+    <p class="wh-field__hint">The path and query are added to the destination's or URL's own.</p>
+
+    <%= render "shared/header_rows", f:, name: "edited_request[header_pairs]", pairs: @edit.header_pairs, legend: "Headers" %>
+
+    <div class="wh-field">
+      <%= f.label :body, "Body", class: "wh-field__label" %>
+      <% if @edit.binary_body %>
+        <p class="wh-field__hint">This body is binary (<%= event_size(@event.body_size) %>), so it can't be edited here. It's sent unchanged.</p>
+      <% else %>
+        <%= f.text_area :body, value: (@event.json? && @edit.body == @event.body_text ? @event.pretty_body : @edit.body), rows: 14,
+                               autoSize: { minRows: 8, maxRows: 30 }, spellcheck: false, className: "wh-code-editor" %>
+        <p class="wh-field__hint">Sent exactly as written. Signatures in the headers won't match a changed body.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="wh-form__actions">
+    <button type="submit" class="wh-button wh-button--primary">Send</button>
+    <%= link_to "Cancel", event_url, class: "wh-button" %>
+  </div>
+<% end %>

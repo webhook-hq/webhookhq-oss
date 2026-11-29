@@ -1,0 +1,23 @@
+<% content_for :title, "Edit #{@destination.label}" %>
+<% settings_url = edit_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint, anchor: "destinations") %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "#{@endpoint.name} settings", settings_url %></p>
+    <h1 class="wh-page-header__title">Edit destination</h1>
+  </div>
+</header>
+
+<section class="wh-panel">
+  <%= form_with model: @destination, url: organization_workspace_endpoint_destination_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                          endpoint_slug: @endpoint, id: @destination),
+                method: :patch, class: "wh-form" do |f| %>
+    <%= render "shared/form_errors", record: @destination %>
+    <%= render "workspaces/destinations/fields", f: %>
+    <p class="wh-field__hint">Deliveries already waiting for a retry use the new settings too.</p>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--primary">Save</button>
+      <%= link_to "Cancel", settings_url, class: "wh-button" %>
+    </div>
+  <% end %>
+</section>

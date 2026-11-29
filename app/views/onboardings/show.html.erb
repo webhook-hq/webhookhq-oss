@@ -1,0 +1,29 @@
+<% content_for :title, "Set up your organization" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Set up your organization</h1>
+  <p class="wh-auth__lead">Your workspaces, endpoints and team live here. You can change all of this later.</p>
+</header>
+
+<%= form_with model: @onboarding, scope: :onboarding, url: setup_url, method: :patch, class: "wh-form" do |f| %>
+  <%= render "shared/form_errors", record: @onboarding %>
+
+  <div class="wh-field">
+    <%= f.label :organization_name, "Organization name", class: "wh-field__label" %>
+    <%= f.text_field :organization_name, required: true, maxlength: 100, autofocus: true, autocomplete: "organization" %>
+    <p class="wh-field__hint">Usually your company or team.</p>
+  </div>
+
+  <div class="wh-field">
+    <%= f.label :invite_emails, "Invite your teammates", class: "wh-field__label" %>
+    <%= f.text_area :invite_emails, rows: 3, placeholder: "sam@acme.com, lee@acme.com" %>
+    <p class="wh-field__hint">Optional. Each address gets an email with a link to join.</p>
+  </div>
+
+  <%= f.hidden_field :time_zone, data: { controller: "whq-time-zone" } %>
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Continue</button>
+<% end %>
+
+<ul class="wh-auth__links" role="list">
+  <li><%= button_to "Skip for now", skip_setup_url, class: "wh-button wh-button--link" %></li>
+</ul>

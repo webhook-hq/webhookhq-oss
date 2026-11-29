@@ -1,0 +1,12 @@
+<% content_for :title, "New endpoint · #{current_workspace.name}" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= current_workspace.name %></p>
+    <h1 class="wh-page-header__title">New endpoint</h1>
+  </div>
+</header>
+
+<section class="wh-panel">
+  <%= render "form", endpoint: @endpoint, url: organization_workspace_endpoints_url(organization_slug: current_organization, workspace_slug: current_workspace), method: :post %>
+</section>

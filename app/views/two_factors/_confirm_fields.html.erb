@@ -1,0 +1,11 @@
+<%# Code and (for users with a password) password, confirming a two-factor change. Locals: f, prefix. %>
+<div class="wh-field">
+  <%= f.label :code, "Code from your app, or a recovery code", for: "#{prefix}_code", class: "wh-field__label" %>
+  <%= f.text_field :code, id: "#{prefix}_code", autocomplete: "one-time-code", required: true, maxlength: 20 %>
+</div>
+<% if current_user.password? %>
+  <div class="wh-field">
+    <%= f.label :current_password, for: "#{prefix}_current_password", class: "wh-field__label" %>
+    <%= f.password_field :current_password, id: "#{prefix}_current_password", autocomplete: "current-password", required: true %>
+  </div>
+<% end %>

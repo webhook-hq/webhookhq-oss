@@ -1,0 +1,8 @@
+<%# A dropdown of links (Ant Design Dropdown via turbo-mount). The button inside is shown until
+    React takes over, and matches the mounted one exactly (same label, same chevron, not
+    disabled), so nothing shifts or changes colour on page visits. Locals: label, items,
+    placement (optional), trigger_class (optional). %>
+<% trigger_class = local_assigns.fetch(:trigger_class, "wh-switcher") %>
+<%= turbo_mount "Dropdown", props: { label:, items:, placement: local_assigns.fetch(:placement, "bottomLeft"), triggerClassName: trigger_class }, class: "wh-switcher-mount" do %>
+  <button type="button" class="<%= trigger_class %>"><span class="wh-switcher__label"><%= label %></span><span role="img" aria-label="down" class="anticon anticon-down"><svg viewBox="64 64 896 896" focusable="false" data-icon="down" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 7L512 654.2 227.9 263c-3-4.5-7.8-7-12.9-7h-75c-6.5 0-10.2 7.4-6.5 12.4l371.9 504.6c6.4 8.7 19.3 8.7 25.7 0l371.9-504.6c3.7-5 0-12.4-6.5-12.4z"></path></svg></span></button>
+<% end %>

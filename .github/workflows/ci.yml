@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+# Ruby and Node come from mise.toml through mise, the same as on developer machines.
+env:
+  BUNDLE_PATH: vendor/bundle
+
+jobs:
+  pr_title:
+    # Pull requests are squash-merged, so the title becomes the commit on main (CONTRIBUTING.md).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Check the title is a one-line Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title" && bin/check-commit-message "$RUNNER_TEMP/title"
+
+  scan_ruby:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby and Node with mise
+        uses: jdx/mise-action@v5
+
+      - name: Cache gems
+        uses: actions/cache@v6
+        with:
+          path: vendor/bundle
+          key: gems-${{ runner.os }}-${{ hashFiles('mise.toml', 'Gemfile.lock') }}
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
+      - name: Scan for common Rails security vulnerabilities using static analysis
+        run: bin/brakeman --no-pager
+
+      - name: Scan for known security vulnerabilities in gems used
+        run: bin/bundler-audit
+
+  scan_js:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby and Node with mise
+        uses: jdx/mise-action@v5
+
+      - name: Install JavaScript packages
+        run: npm ci
+
+      - name: Scan for known security vulnerabilities in JavaScript packages
+        run: npm audit --audit-level=high
+
+      - name: Verify JavaScript package signatures
+        run: npm audit signatures
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby and Node with mise
+        uses: jdx/mise-action@v5
+
+      - name: Cache gems
+        uses: actions/cache@v6
+        with:
+          path: vendor/bundle
+          key: gems-${{ runner.os }}-${{ hashFiles('mise.toml', 'Gemfile.lock') }}
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
+      - name: Prepare RuboCop cache
+        uses: actions/cache@v6
+        env:
+          DEPENDENCIES_HASH: ${{ hashFiles('mise.toml', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
+        with:
+          path: ${{ env.RUBOCOP_CACHE_ROOT }}
+          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+          restore-keys: |
+            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+      - name: Lint code for consistent style
+        run: bin/rubocop -f github
+
+      - name: Check project conventions (CLAUDE.md)
+        run: bin/conventions
+
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10
+
+      valkey:
+        image: valkey/valkey:8
+        ports:
+          - 6379:6379
+        options: --health-cmd="valkey-cli ping" --health-interval=5s --health-timeout=5s --health-retries=10
+
+    env:
+      RAILS_ENV: test
+      WHQ_APP_DATABASE: '{"host": "localhost", "port": 5432, "username": "postgres", "password": "postgres"}'
+      WHQ_REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby and Node with mise
+        uses: jdx/mise-action@v5
+
+      - name: Cache gems
+        uses: actions/cache@v6
+        with:
+          path: vendor/bundle
+          key: gems-${{ runner.os }}-${{ hashFiles('mise.toml', 'Gemfile.lock') }}
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
+      - name: Install JavaScript packages
+        run: npm ci
+
+      - name: Prepare database
+        run: bin/rails db:prepare
+
+      # System specs open app.webhookhq.test etc. in Chrome; Chrome on the Linux runner ignores
+      # --host-resolver-rules, so the hosts point at the runner itself here.
+      - name: Resolve the app's hosts locally
+        run: echo "127.0.0.1 webhookhq.test www.webhookhq.test app.webhookhq.test in.webhookhq.test" | sudo tee -a /etc/hosts
+
+      - name: Run specs
+        run: bundle exec rspec
+
+      - name: Check generated theme tokens are committed
+        run: git diff --exit-code app/javascript/styles/shared/tokens.css
+
+      - name: Keep coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore

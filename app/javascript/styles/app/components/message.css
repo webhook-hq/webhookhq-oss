@@ -1,0 +1,119 @@
+/* Flash messages (shared/_message): an icon, the text and a dismiss button. Errors and warnings
+   sit inline at the top of the page content (--inline); notices are a toast at the top centre,
+   just under the top bar (--toast, inside .wh-toasts). */
+.wh-message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--wh-margin-xs);
+  padding: var(--wh-padding-sm) var(--wh-padding-xs) var(--wh-padding-sm) var(--wh-padding);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius-lg);
+  font-size: var(--wh-font-size-sm);
+  line-height: var(--wh-line-height);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--wh-motion-duration-mid), transform var(--wh-motion-duration-mid);
+    animation: wh-message-in var(--wh-motion-duration-mid) ease-out;
+  }
+}
+
+.wh-message__text {
+  overflow-wrap: anywhere;
+}
+
+.wh-message--inline {
+  &.wh-message--error {
+    border-color: var(--wh-color-error-border);
+    background: var(--wh-color-error-bg);
+  }
+
+  &.wh-message--warning {
+    border-color: var(--wh-color-warning-border);
+    background: var(--wh-color-warning-bg);
+  }
+}
+
+.wh-message--toast {
+  background: var(--wh-color-bg-elevated);
+  box-shadow: var(--wh-box-shadow-secondary);
+  pointer-events: auto;
+}
+
+.wh-message--leaving {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@keyframes wh-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* The icon in a tinted circle, lined up with the first line of text. */
+.wh-message__icon {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  font-size: 0.875rem;
+
+  .wh-message--success & {
+    background: var(--wh-color-success-bg);
+    color: var(--wh-color-success-text);
+  }
+
+  .wh-message--error & {
+    background: var(--wh-color-error-bg);
+    color: var(--wh-color-error-text);
+  }
+
+  .wh-message--warning & {
+    background: var(--wh-color-warning-bg);
+    color: var(--wh-color-warning-text);
+  }
+
+  .wh-message--inline & {
+    background: var(--wh-color-bg-container);
+  }
+}
+
+.wh-message__close {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wh-border-radius-sm);
+  background: none;
+  color: var(--wh-color-text-tertiary);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wh-color-fill-tertiary);
+    color: var(--wh-color-text);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+  }
+}
+
+/* Toasts hang just below the sticky header (their containing block), centred, so they stay in
+   sight while the page scrolls and never cover the top bar or tabs. */
+.wh-toasts {
+  position: absolute;
+  top: calc(100% + var(--wh-margin-xs));
+  left: 50%;
+  display: grid;
+  gap: var(--wh-margin-xs);
+  width: min(28rem, calc(100% - var(--wh-padding) * 2));
+  translate: -50% 0;
+  pointer-events: none;
+}

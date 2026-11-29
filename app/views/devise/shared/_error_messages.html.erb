@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div class="wh-alert wh-alert--error" role="alert" data-turbo-temporary>
+    <p><%= resource.errors.count == 1 ? "Please fix this:" : "Please fix these:" %></p>
+    <ul>
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -1,0 +1,12 @@
+<% content_for :title, "New workspace" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow">Workspaces</p>
+    <h1 class="wh-page-header__title">New workspace</h1>
+  </div>
+</header>
+
+<section class="wh-panel">
+  <%= render "form", workspace: @workspace, url: organization_settings_workspaces_url(organization_slug: current_organization), method: :post %>
+</section>

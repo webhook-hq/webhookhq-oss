@@ -1,0 +1,178 @@
+# Audit messages for every route of the app and the API (Auditable, the
+# action-audit gem): controller path, then action. spec/requests/audit_messages_spec.rb fails when
+# a route has none. %{...} takes the URL's parameters, %{organization}, %{workspace} and
+# %{endpoint} (slugs), %{event} (short id) and what the action passes to `audit`; never the
+# request body. Lines are logs, not the versions in the audit database, and carry no
+# personal data: no email addresses, names, labels someone typed or customers' URLs. People and
+# things go after the message as ids (Auditable#audit_ids: member_id is the member's user id).
+# spec/requests/audit_messages_spec.rb fails on %{email}, %{member}, %{token}, %{target} and the
+# other keys that used to carry them.
+account_deletions:
+  new: "Opened account deletion"
+  create: "Deleted their account"
+account_exports:
+  show: "Downloaded their account data"
+
+api:
+  v1:
+    me:
+      show: "Checked the access token"
+    endpoints:
+      index: "Listed endpoints with the API"
+      show: "Read endpoint %{endpoint} with the API"
+      create: "Created endpoint %{endpoint} in %{workspace} with the API"
+      update: "Changed endpoint %{endpoint} with the API"
+      destroy: "Deleted endpoint %{endpoint} with the API"
+    events:
+      index: "Listed events with the API"
+      show: "Read event %{id} with the API"
+    tunnels:
+      create: "Opened a CLI tunnel"
+      destroy: "Closed a CLI tunnel"
+
+bins:
+  new: "Opened the new bin page"
+  create: "Created an instant bin"
+  show: "Viewed an instant bin"
+bin_accesses:
+  create: "Opened an instant bin with its token"
+bin_events:
+  show: "Viewed an event in an instant bin"
+
+dashboard:
+  show: "Opened the dashboard"
+
+identities:
+  destroy: "Disconnected a %{provider} account"
+
+invitations:
+  show: "Opened an invitation"
+  accept: "Accepted an invitation to %{organization}"
+  join: "Joined %{organization} from an invitation"
+  destroy: "Declined an invitation"
+mcp:
+  v1:
+    server:
+      handle: "Answered %{mcp_request} through MCP"
+onboardings:
+  show: "Opened setup"
+  update: "Completed setup"
+  skip: "Skipped setup"
+
+organizations:
+  new: "Opened new organization"
+  create: "Created organization %{organization}"
+  show: "Opened %{organization}"
+  access_tokens:
+    index: "Viewed access tokens"
+    create: "Created %{kind} access token"
+    destroy: "Revoked an access token"
+  invitations:
+    create: "Invited a member as %{role}"
+    resend: "Resent an invitation"
+    destroy: "Revoked an invitation"
+  members:
+    index: "Viewed members"
+    update: "Made a member %{role}"
+    destroy: "Removed a member from the organization"
+  settings:
+    show: "Viewed organization settings"
+    update: "Changed organization settings: %{changes}"
+    delete: "Opened organization deletion"
+    destroy: "Deleted organization %{organization}"
+  workspaces:
+    index: "Viewed workspaces"
+    new: "Opened new workspace"
+    create: "Created workspace %{workspace}"
+    edit: "Opened settings of workspace %{workspace}"
+    update: "Changed settings of workspace %{workspace}"
+    destroy: "Deleted workspace %{workspace}"
+
+password_links:
+  create: "Asked for a set-password link"
+preferences:
+  update: "Changed display preferences"
+
+social_sign_ups:
+  show: "Opened the terms before creating an account with a provider"
+  create: "Agreed to the terms and created an account with a provider"
+
+two_factor_challenges:
+  show: "Opened the two-factor step"
+  create: "Entered a two-factor code"
+two_factors:
+  show: "Viewed two-factor settings"
+  new: "Started setting up two-factor authentication"
+  create: "Turned on two-factor authentication"
+  destroy: "Turned off two-factor authentication"
+  recovery_codes: "Made new two-factor recovery codes"
+
+users:
+  confirmations:
+    new: "Opened resend confirmation"
+    create: "Asked for a confirmation email"
+    show: "Confirmed an email address"
+  omniauth_callbacks:
+    passthru: "Started signing in with a provider"
+    github: "Signed in with GitHub"
+    google: "Signed in with Google"
+    microsoft: "Signed in with Microsoft"
+  passwords:
+    new: "Opened forgot password"
+    create: "Asked for a password reset email"
+    edit: "Opened a password reset link"
+    update: "Reset their password"
+  registrations:
+    new: "Opened sign-up"
+    create: "Signed up"
+    edit: "Opened account settings"
+    update: "Changed account settings"
+    cancel: "Canceled sign-up"
+    destroy: "Deleted their account"
+  sessions:
+    new: "Opened sign-in"
+    create: "Entered their email and password"
+    destroy: "Signed out"
+  unlocks:
+    new: "Opened resend unlock"
+    create: "Asked for an unlock email"
+    show: "Unlocked an account"
+
+workspaces:
+  show: "Opened workspace %{workspace}"
+  deliveries:
+    retry: "Retried a delivery of event %{event}"
+  destinations:
+    create: "Added a destination to endpoint %{endpoint}"
+    edit: "Opened a destination of endpoint %{endpoint}, with its URL and headers"
+    update: "Changed a destination of endpoint %{endpoint}"
+    destroy: "Removed a destination from endpoint %{endpoint}"
+    resume: "Resumed a destination of endpoint %{endpoint}"
+  endpoint_authentications:
+    update: "Set a new secret header for %{endpoint}"
+    destroy: "Turned off authentication of %{endpoint}"
+  endpoint_responses:
+    update: "Changed the custom response of %{endpoint}"
+    destroy: "Reset the response of %{endpoint}"
+  endpoint_signatures:
+    update: "Changed signature checking of %{endpoint}"
+    destroy: "Removed the signing secret of %{endpoint}"
+  endpoints:
+    new: "Opened new endpoint"
+    create: "Created endpoint %{endpoint} in %{workspace}"
+    show: "Opened endpoint %{endpoint}"
+    edit: "Opened settings of endpoint %{endpoint}"
+    update: "Changed settings of endpoint %{endpoint}"
+    destroy: "Deleted endpoint %{endpoint}"
+  event_exports:
+    show: "Exported events of %{endpoint} as %{format}"
+  event_replays:
+    new: "Opened edit and send for event %{event}"
+    create: "Sent event %{event} to %{sent_to}"
+  events:
+    show: "Opened event %{event}"
+  test_events:
+    new: "Opened test events for %{endpoint}"
+    create: "Sent a signed %{sample} test event to %{endpoint}"
+  tunnel_replays:
+    create: "Sent event %{event} to a CLI tunnel"

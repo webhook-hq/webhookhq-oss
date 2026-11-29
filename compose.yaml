@@ -1,0 +1,113 @@
+# WebhookHQ with Docker Compose (docs/SELF-HOSTING.md).
+#
+#   docker compose up -d                    # everything: the app at http://app.localhost:8080
+#   docker compose up -d postgres valkey    # only the databases, for development (bin/setup, bin/dev)
+#
+# The app's settings come from .env (WHQ_APP_SECRETS at least; the guide shows how to make it).
+# The wiring between the containers (database, Valkey, plain http) is set here and wins over .env.
+name: webhookhq-oss
+
+x-app: &app
+  build: .
+  image: webhookhq:local
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    WHQ_APP_DATABASE: '{"host": "postgres", "port": 5432, "username": "postgres", "password": "postgres", "dbname": "webhookhq"}'
+    WHQ_AUDIT_DATABASE: '{"host": "postgres", "port": 5432, "username": "postgres", "password": "postgres", "dbname": "webhookhq_audit"}'
+    WHQ_DATABASE_SSLMODE: disable
+    WHQ_REDIS_URL: redis://valkey:6379/0
+    # app.<domain>, in.<domain> and mcp.<domain>: browsers and curl resolve *.localhost themselves.
+    WHQ_DOMAIN: ${WHQ_DOMAIN:-localhost}
+    # Plain http on localhost; behind a TLS-terminating reverse proxy, set WHQ_SSL=true in .env.
+    WHQ_SSL: ${WHQ_SSL:-false}
+    # The port people reach the app on, for links and live updates (set it empty for 80 or 443).
+    WHQ_PUBLIC_PORT: ${WHQ_PUBLIC_PORT-8080}
+  volumes:
+    - ingest-spool:/rails/tmp/ingest-spool
+  depends_on:
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: UTC
+      PGTZ: UTC
+    # Published on this machine only, for development (bin/dev) and backups (pg_dump).
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # The web server (Thruster in front of Puma): the app, ingest and the MCP server. Its first boot
+  # creates both databases and loads their schema; later boots run new migrations (bin/docker-entrypoint).
+  web:
+    <<: *app
+    ports:
+      - "${WHQ_PUBLIC_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/up"]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 10
+
+  # Background jobs (Solid Queue): emails, replays, retention, and moving webhooks the
+  # database couldn't take from the ingest spool into it.
+  jobs:
+    <<: *app
+    command: ["./bin/jobs"]
+    depends_on: &after-web
+      web:
+        condition: service_healthy
+
+  # Processes stored webhooks (EventProcessor): live updates, tunnels, deliveries to send.
+  events:
+    <<: *app
+    command: ["./bin/events"]
+    volumes: []
+    depends_on: *after-web
+
+  # Forwards webhooks to destinations (Forwarding::Dispatcher).
+  deliveries:
+    <<: *app
+    command: ["./bin/deliveries"]
+    volumes: []
+    depends_on: *after-web
+
+  # Catches every email the app sends, shown at http://localhost:8025, while WHQ_SMTP in .env
+  # points at it; set WHQ_SMTP to a real mail server instead (docs/SELF-HOSTING.md, Email).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  postgres:
+  ingest-spool:

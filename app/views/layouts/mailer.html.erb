@@ -1,0 +1,162 @@
+<% t, d = email_theme, email_dark_theme %>
+<% body = yield %>
+<% eyebrow, settings = email_meta_value(:eyebrow), email_meta_value(:settings) %>
+<% preheader = email_preheader_text(body) %>
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title><%= message.subject %></title>
+    <!--[if mso]>
+    <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+    <style>body, table, td, th, p, a, h1, li, span { font-family: "Segoe UI", Arial, sans-serif !important; } .email-mono { font-family: Consolas, "Courier New", monospace !important; }</style>
+    <![endif]-->
+    <%# Inlined into each element when sending (config/initializers/premailer.rb); colours come from the theme (EmailTheme), flattened to solid hex for Outlook. %>
+    <style>
+      body { margin: 0; padding: 0; width: 100%; background: <%= t["color-bg-layout"] %>; color: <%= t["color-text"] %>; font-family: <%== EmailTheme::FONT %>; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+      table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+      img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+      .email-wrapper { width: 100%; background: <%= t["color-bg-layout"] %>; }
+      .email-outer { padding: 40px 16px 48px; }
+      .email-container { width: 100%; max-width: 600px; margin: 0 auto; }
+      .email-header { padding: 0 4px 20px; }
+      .email-brand { color: <%= t["color-text-heading"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size-lg"] %>; font-weight: <%= t["font-weight-strong"] %>; letter-spacing: -0.01em; line-height: 28px; text-decoration: none; }
+      .email-logo-cell { padding-right: 10px; }
+      .email-logo { display: block; width: 28px; height: 28px; border: 0; border-radius: <%= t["border-radius"] %>; }
+      .email-card { padding: 40px 40px 28px; border: 1px solid <%= t["color-border"] %>; border-radius: <%= t["border-radius-lg"] %>; background: <%= t["color-bg-container"] %>; }
+      .email-eyebrow { margin: 0 0 12px; color: <%= t["color-text-tertiary"] %>; font-family: <%== EmailTheme::FONT_MONO %>; font-size: <%= t["font-size-sm"] %>; font-weight: 500; letter-spacing: 0.08em; line-height: 16px; text-transform: uppercase; }
+      h1 { margin: 0 0 20px; color: <%= t["color-text-heading"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size-heading3"] %>; font-weight: <%= t["font-weight-strong"] %>; letter-spacing: -0.02em; line-height: <%= t["line-height-heading3"] %>; }
+      p { margin: 0 0 16px; color: <%= t["color-text"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size"] %>; line-height: <%= t["line-height"] %>; }
+      ul { margin: 0 0 20px; padding: 0 0 0 20px; }
+      li { margin: 0 0 8px; color: <%= t["color-text"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size"] %>; line-height: <%= t["line-height"] %>; }
+      a { color: <%= t["color-link"] %>; text-decoration: underline; }
+      strong { color: <%= t["color-text-heading"] %>; font-weight: <%= t["font-weight-strong"] %>; }
+      code, .email-mono { font-family: <%== EmailTheme::FONT_MONO %>; }
+      code { padding: 1px 5px; border-radius: <%= t["border-radius-sm"] %>; background: <%= t["color-fill-secondary"] %>; font-size: <%= t["font-size-sm"] %>; }
+      <%# Sizes come from the app's theme tokens (Ant Design's defaults, shared/tokens.css), so emails match the app: body text --wh-font-size, headings --wh-font-size-heading3 like page titles, the button like a default .wh-button (--wh-control-height tall, --wh-border-radius corners). %>
+      <% button = EmailTheme.button_metrics(t) %>
+      .email-button-table { margin: 28px 0 12px; }
+      .email-button-cell { border-radius: <%= t["border-radius"] %>; background: <%= t["color-primary"] %>; }
+      .email-button { display: inline-block; padding: <%= button[:padding] %>; border: <%= t["line-width"] %> solid <%= t["color-primary"] %>; border-radius: <%= t["border-radius"] %>; background: <%= t["color-primary"] %>; color: <%= t["color-bg-base"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size"] %>; font-weight: 400; line-height: <%= button[:line_height] %>; text-align: center; text-decoration: none; }
+      .email-fallback { margin: 0 0 28px; color: <%= t["color-text-tertiary"] %>; font-size: <%= t["font-size-sm"] %>; line-height: <%= t["line-height-sm"] %>; word-break: break-all; }
+      .email-fallback-link { color: <%= t["color-text-tertiary"] %>; font-family: <%== EmailTheme::FONT_MONO %>; font-size: <%= t["font-size-sm"] %>; }
+      .email-muted { color: <%= t["color-text-tertiary"] %>; font-size: <%= t["font-size-sm"] %>; line-height: <%= t["line-height-sm"] %>; }
+      .email-muted a { color: <%= t["color-text-tertiary"] %>; }
+      .email-facts { margin: 4px 0 24px; }
+      .email-facts-label { padding: 10px 16px 10px 0; border-top: 1px solid <%= t["color-border-secondary"] %>; color: <%= t["color-text-tertiary"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size-sm"] %>; line-height: 20px; }
+      .email-facts-value { padding: 10px 0; border-top: 1px solid <%= t["color-border-secondary"] %>; color: <%= t["color-text-heading"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size"] %>; font-weight: 500; line-height: 20px; word-break: break-word; }
+      .email-facts-value.email-mono { font-family: <%== EmailTheme::FONT_MONO %>; font-size: <%= t["font-size"] %>; font-weight: 400; }
+      .email-facts-first { border-top: 0; }
+      .email-facts-label .email-mono { color: <%= t["color-text"] %>; white-space: nowrap; }
+      .email-callout { margin: 4px 0 24px; }
+      .email-callout-cell { padding: 14px 16px; border-left: 3px solid <%= t["color-border"] %>; border-radius: <%= t["border-radius-sm"] %>; background: <%= t["color-fill-tertiary"] %>; color: <%= t["color-text"] %>; font-family: <%== EmailTheme::FONT %>; font-size: <%= t["font-size"] %>; line-height: 1.6; }
+      .email-callout-cell-warning { border-left-color: <%= t["color-warning"] %>; background: <%= t["color-warning-bg"] %>; }
+      .email-callout-cell-ok { border-left-color: <%= t["color-success"] %>; background: <%= t["color-success-bg"] %>; }
+      .email-status { color: <%= t["color-success-text"] %>; font-weight: <%= t["font-weight-strong"] %>; }
+      .email-footer { padding: 28px 4px 0; }
+      .email-footer p { margin: 0 0 8px; color: <%= t["color-text-tertiary"] %>; font-size: <%= t["font-size-sm"] %>; line-height: <%= t["line-height-sm"] %>; }
+      .email-footer a { color: <%= t["color-text-secondary"] %>; }
+      .email-footer .email-legal { margin-top: 16px; }
+      .email-preheader { display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all; font-size: 1px; line-height: 1px; color: <%= t["color-bg-layout"] %>; }
+
+      @media only screen and (max-width: 480px) {
+        .email-outer { padding: 24px 12px 32px !important; }
+        .email-card { padding: 28px 22px 16px !important; }
+        h1 { font-size: <%= t["font-size-heading4"] %> !important; line-height: <%= t["line-height-heading4"] %> !important; }
+        .email-button-table { width: 100% !important; }
+        .email-button { display: block !important; padding: <%= button[:padding] %> !important; }
+        .email-facts-label { width: 42% !important; }
+      }
+    </style>
+    <%# Left to the mail app as written (premailer ignores it): web fonts and dark mode can't be inlined, and Gmail drops a whole <style> block it can't parse, so the attribute selectors live apart. %>
+    <style data-premailer="ignore">
+      @font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; src: url("<%= email_asset_url("geist-latin-v1.woff2") %>") format("woff2"); }
+      @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; src: url("<%= email_asset_url("geist-mono-latin-v1.woff2") %>") format("woff2"); }
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+
+      /* Mail apps that follow the system's dark mode (Apple Mail, iOS Mail, Outlook for Mac and the new Outlook). */
+      @media (prefers-color-scheme: dark) {
+        body, .email-wrapper, .email-outer { background: <%= d["color-bg-layout"] %> !important; }
+        .email-card { border-color: <%= d["color-border-secondary"] %> !important; background: <%= d["color-bg-container"] %> !important; }
+        h1, strong, .email-brand, .email-facts-value { color: <%= d["color-text-heading"] %> !important; }
+        p, li, .email-callout-cell, .email-facts-label .email-mono { color: <%= d["color-text"] %> !important; }
+        .email-eyebrow, .email-muted, .email-muted a, .email-fallback, .email-fallback-link, .email-facts-label, .email-footer p { color: <%= d["color-text-tertiary"] %> !important; }
+        .email-footer a { color: <%= d["color-text-secondary"] %> !important; }
+        .email-facts-label, .email-facts-value { border-color: <%= d["color-border-secondary"] %> !important; }
+        .email-facts-first { border-top: 0 !important; }
+        code { background: <%= d["color-fill-secondary"] %> !important; }
+        a { color: <%= d["color-link"] %> !important; }
+        .email-logo { box-shadow: 0 0 0 1px <%= d["color-border-secondary"] %> !important; }
+        .email-button-cell, .email-button { border-color: <%= d["color-primary"] %> !important; background: <%= d["color-primary"] %> !important; color: <%= d["color-bg-base"] %> !important; }
+        .email-callout-cell { border-left-color: <%= d["color-border"] %> !important; background: <%= d["color-fill-tertiary"] %> !important; }
+        .email-callout-cell-warning { border-left-color: <%= d["color-warning"] %> !important; background: <%= d["color-warning-bg"] %> !important; }
+        .email-callout-cell-ok { border-left-color: <%= d["color-success"] %> !important; background: <%= d["color-success-bg"] %> !important; }
+        .email-status { color: <%= d["color-success-text"] %> !important; }
+        .email-preheader { color: <%= d["color-bg-layout"] %> !important; }
+      }
+    </style>
+    <%# Outlook.com and the Outlook apps darken emails themselves and mark what they changed with data-ogsc (text) and data-ogsb (backgrounds); these put the theme's dark colours back. %>
+    <style data-premailer="ignore">
+      [data-ogsb] body, [data-ogsb] .email-wrapper, [data-ogsb] .email-outer { background: <%= d["color-bg-layout"] %> !important; }
+      [data-ogsb] .email-card { border-color: <%= d["color-border-secondary"] %> !important; background: <%= d["color-bg-container"] %> !important; }
+      [data-ogsb] .email-button-cell, [data-ogsb] .email-button { background: <%= d["color-primary"] %> !important; }
+      [data-ogsb] .email-callout-cell { background: <%= d["color-fill-tertiary"] %> !important; }
+      [data-ogsb] .email-callout-cell-warning { background: <%= d["color-warning-bg"] %> !important; }
+      [data-ogsb] .email-callout-cell-ok { background: <%= d["color-success-bg"] %> !important; }
+      [data-ogsc] h1, [data-ogsc] strong, [data-ogsc] .email-brand, [data-ogsc] .email-facts-value { color: <%= d["color-text-heading"] %> !important; }
+      [data-ogsc] p, [data-ogsc] li, [data-ogsc] .email-callout-cell, [data-ogsc] .email-facts-label .email-mono { color: <%= d["color-text"] %> !important; }
+      [data-ogsc] .email-eyebrow, [data-ogsc] .email-muted, [data-ogsc] .email-fallback, [data-ogsc] .email-facts-label, [data-ogsc] .email-footer p { color: <%= d["color-text-tertiary"] %> !important; }
+      [data-ogsc] a { color: <%= d["color-link"] %> !important; }
+      [data-ogsc] .email-button { color: <%= d["color-bg-base"] %> !important; }
+      [data-ogsc] .email-status { color: <%= d["color-success-text"] %> !important; }
+    </style>
+  </head>
+  <body>
+    <% if preheader %>
+      <div class="email-preheader"><%= preheader %><%= EmailHelper::PREHEADER_PADDING %></div>
+    <% end %>
+    <table role="presentation" class="email-wrapper" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="<%= t["color-bg-layout"] %>">
+      <tr>
+        <td class="email-outer" align="center">
+          <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table role="presentation" class="email-container" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td class="email-header">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td class="email-logo-cell" valign="middle"><a href="<%= root_url %>"><img src="<%= email_asset_url("logo-bracket.png") %>" alt="" width="28" height="28" class="email-logo"></a></td>
+                    <td valign="middle"><a href="<%= root_url %>" class="email-brand">WebhookHQ</a></td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-card" bgcolor="<%= t["color-bg-container"] %>">
+                <% if eyebrow %><p class="email-eyebrow"><%= eyebrow %></p><% end %>
+                <%= body %>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer">
+                <p><%= email_reason %></p>
+                <p>
+                  <%= mail_to Rails.configuration.x.support_email, "Support" %>
+                  <% if settings %>&nbsp;&middot;&nbsp; <%= link_to settings[0], settings[1] %><% end %>
+                  &nbsp;&middot;&nbsp; <%= link_to root_url.delete_prefix("https://").delete_prefix("http://").chomp("/"), root_url %>
+                </p>
+                <p class="email-legal"><%= Rails.configuration.x.instance_name %></p>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

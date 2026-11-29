@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+# Checks that a branch changed nothing but comments (lib/comments_only.rb): every changed Ruby
+# file has the same syntax tree without its comments, and nothing else changed. A pull request
+# that only converts documentation (TomDoc, #20) runs it as evidence that behaviour didn't change.
+# Compares the branch's last commit with where it left the base; commit first. Exits 1 when
+# something besides comments changed.
+#
+#   script/comments_only main
+#   script/comments_only origin/main
+require_relative "../lib/comments_only"
+
+base = ARGV.first
+abort "usage: script/comments_only <base> (the branch the change started from, such as main)" if base.nil? || ARGV.size > 1
+
+begin
+  problems = CommentsOnly.problems(base)
+rescue CommentsOnly::Error => error
+  abort error.message
+end
+
+if problems.empty?
+  puts "Comments only: nothing but comments changed since #{base}"
+else
+  puts problems, "", "Comments only: #{problems.size} #{problems.size == 1 ? "file changes" : "files change"} more than comments"
+  exit 1
+end

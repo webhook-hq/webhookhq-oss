@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+# Processes stored webhooks (EventProcessor) until stopped with TERM or INT. Run one or more
+# alongside the web and job processes; they share the work safely.
+require_relative "../config/environment"
+
+stopping = false
+%w[TERM INT].each { |signal| trap(signal) { stopping = true } }
+$stdout.sync = true
+puts "Processing events (pid #{Process.pid})"
+EventProcessor.run(stop: -> { stopping })

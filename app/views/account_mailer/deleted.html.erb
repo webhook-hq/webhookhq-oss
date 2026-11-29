@@ -1,0 +1,5 @@
+<% email_meta eyebrow: "Account", reason: "You're getting this because it was the email address of your WebhookHQ account." %>
+<h1>Your account was deleted</h1>
+<p>Hello <%= @name %>, your WebhookHQ account and the data that belonged only to you have been deleted, as you asked.
+  Organizations you shared with others keep their own data.</p>
+<p class="email-muted">If you didn't do this, write to <%= mail_to Rails.configuration.x.support_email %> straight away.</p>

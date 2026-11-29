@@ -1,0 +1,27 @@
+/* Maps Tailwind's theme to the Ant Design tokens, so one-off utilities in views
+   (bg-primary, text-secondary, border-border, rounded-lg, font-mono) match the components. */
+@theme inline {
+  --font-sans: var(--wh-font-family);
+  --font-mono: var(--wh-font-family-code);
+
+  --color-primary: var(--wh-color-primary);
+  --color-primary-hover: var(--wh-color-primary-hover);
+  --color-primary-bg: var(--wh-color-primary-bg);
+  --color-success: var(--wh-color-success);
+  --color-warning: var(--wh-color-warning);
+  --color-error: var(--wh-color-error);
+  --color-info: var(--wh-color-info);
+
+  --color-text: var(--wh-color-text);
+  --color-secondary: var(--wh-color-text-secondary);
+  --color-tertiary: var(--wh-color-text-tertiary);
+  --color-border: var(--wh-color-border);
+  --color-border-secondary: var(--wh-color-border-secondary);
+  --color-layout: var(--wh-color-bg-layout);
+  --color-container: var(--wh-color-bg-container);
+  --color-fill: var(--wh-color-fill-tertiary);
+
+  --radius-sm: var(--wh-border-radius-sm);
+  --radius-md: var(--wh-border-radius);
+  --radius-lg: var(--wh-border-radius-lg);
+}

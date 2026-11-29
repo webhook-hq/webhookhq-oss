@@ -1,0 +1,36 @@
+<%# A text body with Pretty/Tree/Raw and Copy body: an event's body, or what an edited replay sent.
+    Locals: raw (the text), pretty (pretty-printed text), json (highlight pretty as JSON, and offer
+    the collapsible tree), xml (default nil: an XmlBody; readable ones are shown pretty and as a
+    tree, others as sent with a note saying why), content_type, compact (default false: a lower
+    height cap, inside a delivery). Raw, and Pretty when the body wasn't pretty-printed (not
+    JSON or XML, or one that doesn't parse), get wh-code--wrap. The tree is built in the browser
+    from the Raw view's text, the first time it's opened (whq_body_tree_controller.js). %>
+<% xml = local_assigns[:xml] %>
+<% tree = ("json" if json) || ("xml" if xml&.readable?) %>
+<div class="wh-body<%= " wh-body--compact" if local_assigns[:compact] %>" data-controller="whq-body-view<%= " whq-body-tree" if tree %>"<% if tree %> data-whq-body-tree-format-value="<%= tree %>"<% end %>>
+  <div class="wh-body__toolbar">
+    <span class="wh-body__type"><%= content_type.presence || "No content type" %></span>
+    <div class="wh-segmented" role="group" aria-label="Body view">
+      <button type="button" aria-pressed="true" data-whq-body-view-target="button" data-whq-body-view-view-param="pretty" data-action="whq-body-view#show">Pretty</button>
+      <% if tree %>
+        <button type="button" aria-pressed="false" data-whq-body-view-target="button" data-whq-body-view-view-param="tree" data-action="whq-body-tree#build whq-body-view#show">Tree</button>
+      <% end %>
+      <button type="button" aria-pressed="false" data-whq-body-view-target="button" data-whq-body-view-view-param="raw" data-action="whq-body-view#show">Raw</button>
+    </div>
+    <span data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= raw %>">
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy body</button>
+    </span>
+  </div>
+  <% if xml && !xml.readable? %>
+    <p class="wh-body__note"><%= xml_problem_note(xml) %></p>
+  <% end %>
+  <% if xml&.readable? %>
+    <pre class="wh-code wh-code--body" data-whq-body-view-target="pretty"><code><%= pretty_xml(xml) %></code></pre>
+  <% else %>
+    <pre class="wh-code wh-code--body<%= " wh-code--wrap" if !json || pretty == raw %>" data-whq-body-view-target="pretty"><code><%= json ? highlight_json(pretty) : pretty %></code></pre>
+  <% end %>
+  <% if tree %>
+    <div class="wh-body-tree" data-whq-body-view-target="tree" data-whq-body-tree-target="tree" hidden></div>
+  <% end %>
+  <pre class="wh-code wh-code--body wh-code--wrap" data-whq-body-view-target="raw" data-whq-body-tree-target="source" hidden><code><%= raw %></code></pre>
+</div>

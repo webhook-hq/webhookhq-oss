@@ -1,0 +1,136 @@
+<% content_for :title, "#{@endpoint.name} · #{current_workspace.name}" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from(*RefreshEndpointJob.stream(@endpoint.id)) %>
+
+<header class="wh-page-header wh-page-header--compact">
+  <div class="wh-endpoint-title">
+    <h1 class="wh-page-header__title"><%= @endpoint.name %></h1>
+    <% if @endpoint.protected? %>
+      <span class="wh-tag wh-tag--owner" title="Senders must include <%= @endpoint.auth_header_example %>">🔒 Secret header</span>
+      <% if (rejected = EndpointRejections.last_day(@endpoint.id)).positive? %>
+        <span class="wh-tag wh-tag--expired" title="Requests without the right secret, refused and not stored"><%= pluralize(rejected, "request") %> refused in 24 h</span>
+      <% end %>
+    <% end %>
+    <% if (forwarding = @endpoint.destinations.size).positive? %>
+      <% forwarding_label = "Forwarding to #{pluralize(forwarding, "destination")}" %>
+      <%= link_to forwarding_label, edit_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                               slug: @endpoint, anchor: "destinations"), class: "wh-tag" %>
+    <% end %>
+    <% if (listening = Tunnel.open.where(endpoint: @endpoint).includes(:user).to_a).any? %>
+      <span class="wh-tag wh-tag--success" title="<%= listening.map { |tunnel| "#{tunnel.user&.name || "Service token"}: #{tunnel.label}" }.join("\n") %>">
+        <%= pluralize(listening.size, "tunnel") %> listening
+      </span>
+    <% end %>
+    <div class="wh-url" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= @endpoint.url %>">
+      <code><%= @endpoint.url %></code>
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy URL</button>
+    </div>
+  </div>
+  <div class="wh-page-header__actions">
+    <%= link_to "Send test event", new_organization_workspace_endpoint_test_event_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                      endpoint_slug: @endpoint), class: "wh-button" %>
+    <%= link_to "Settings", edit_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint),
+                class: "wh-button" %>
+  </div>
+</header>
+
+<% if @events.empty? && params[:before].blank? && @filters.empty? %>
+  <% auth_line = @endpoint.protected? ? %(-H "#{@endpoint.auth_header_example}" \\\n  ) : "" %>
+  <% sample = %(curl -X POST #{@endpoint.url} \\\n  #{auth_line}-H "Content-Type: application/json" \\\n  -d '{"type": "test.event", "hello": "world"}') %>
+  <section class="wh-empty wh-empty--wide">
+    <span class="wh-live">Listening</span>
+    <h2 class="wh-empty__title">Waiting for the first webhook</h2>
+    <p class="wh-empty__text">Paste the URL above into Stripe, GitHub or any service that sends webhooks. Or send a test from your terminal; it appears here instantly:</p>
+    <div class="wh-snippet" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= sample %>">
+      <pre class="wh-code"><code><%= sample %></code></pre>
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy</button>
+    </div>
+  </section>
+<% else %>
+  <div class="wh-events">
+    <nav class="wh-events__list" aria-label="Events" data-controller="whq-event-list">
+      <%= form_with url: request.path, method: :get, class: "wh-events__search", role: "search",
+                    data: { controller: "whq-auto-submit", action: "input->whq-auto-submit#queue", turbo_frame: "events-list", turbo_action: "advance" } do |f| %>
+        <%= f.search_field :q, value: params[:q], placeholder: "Search id, type, path, body or $.json.path", allowClear: true, autocomplete: "off",
+                                spellcheck: false, "aria-label": "Search events" %>
+        <div class="wh-events__filters">
+          <%= f.select :type, [ [ "Any type", "" ] ] + (Event.recent_values(@endpoint.id, :event_type) | Array(params[:type].presence)),
+                       { selected: params[:type] }, id: "events-filter-type", "aria-label": "Event type", showSearch: true, popupMatchSelectWidth: false %>
+          <%= f.select :source, [ [ "Any sender", "" ] ] + (Event.recent_values(@endpoint.id, :source) | Array(params[:source].presence) - [ EventQuery::OTHER_SOURCE ]) +
+                                [ [ "Other (no known sender)", EventQuery::OTHER_SOURCE ] ],
+                       { selected: params[:source] }, id: "events-filter-source", "aria-label": "Sender", popupMatchSelectWidth: false %>
+          <% if @endpoint.destinations.any? || params[:status].present? %>
+            <%= f.select :status, [ [ "Any delivery", "" ], [ "Delivered", "delivered" ], [ "Failed", "failed" ], [ "Sending", "pending" ] ],
+                         { selected: params[:status] }, id: "events-filter-status", "aria-label": "Delivery status" %>
+          <% end %>
+          <%= f.select :range, [ [ "Any time", "" ], [ "Last hour", "1h" ], [ "Last 24 hours", "24h" ], [ "Last 7 days", "7d" ], [ "Last 30 days", "30d" ] ],
+                       { selected: params[:range] }, id: "events-filter-range", "aria-label": "Time" %>
+        </div>
+      <% end %>
+      <turbo-frame id="events-list" class="wh-events__frame">
+        <div class="wh-events__header">
+          <span class="wh-live">Live</span>
+          <span class="wh-events__count">
+            <%= @older ? "#{@events.size}+ events" : pluralize(@events.size, "event") %><%= " found" if @filters.any? %>
+            <% if @filters.any? %>
+              · <%= link_to "Clear filters", request.path, class: "wh-events__clear", data: { turbo_frame: "_top" } %>
+            <% end %>
+          </span>
+          <%= render "shared/switcher", label: "Export", items: event_export_items(@endpoint, @filters), placement: "bottomRight",
+                                        trigger_class: "wh-button wh-button--text wh-button--small wh-events__export" %>
+        </div>
+        <% if Event.jsonpath?(@filters["q"]) && params[:range].blank? %>
+          <p class="wh-events__note">JSONPath searches the last 24 hours. Pick a time to search further back.</p>
+        <% end %>
+        <% if @invalid_jsonpath %>
+          <p class="wh-empty-note">
+            That isn't a valid JSONPath yet. Try <code>$.type</code>, <code>$.data.object.customer == "cus_123"</code> or <code>$.amount &gt; 1000</code>.
+          </p>
+        <% elsif @events.empty? %>
+          <p class="wh-empty-note">
+            <% if Event.jsonpath?(@filters["q"]) %>
+              No JSON bodies match <code><%= @filters["q"] %></code>.
+            <% elsif @filters["q"] %>
+              No events match “<%= @filters["q"] %>”. Ids, event types and paths match partly; body text must match exactly.
+            <% else %>
+              No events match these filters.
+            <% end %>
+          </p>
+        <% else %>
+          <% delivery_states = Delivery.summary_for(@events) %>
+          <ol role="list">
+            <% @events.each do |event| %>
+              <li>
+                <%= link_to endpoint_event_url(@endpoint, event), class: "wh-event-row", data: { turbo_frame: "event", turbo_action: "advance", action: "whq-event-list#select" },
+                            aria: { current: event.id == @event&.id ? "true" : nil } do %>
+                  <span class="wh-event-row__title <%= "wh-event-row__title--id" unless event_typed?(event) %>">
+                    <% if (state = delivery_states[event.id]) %>
+                      <span class="wh-delivery-dot wh-delivery-dot--<%= state %>" title="<%= delivery_dot_title(state) %>"></span>
+                    <% end %><%= event_title(event) %>
+                  </span>
+                  <% if event_typed?(event) %><code class="wh-event-row__id"><%= event.short_id %></code><% end %>
+                  <span class="wh-event-row__meta">
+                    <span class="wh-event-row__method"><%= event.http_method %></span>
+                    /<%= event.path %><%= "?#{event.query_string}" if event.query_string.present? %> · <%= event_size(event.body_size) %>
+                    <% if event.source %> · <%= event.source %><% end %>
+                  </span>
+                  <time class="wh-event-row__time" datetime="<%= event.received_at.iso8601 %>" title="<%= l(event.received_at, format: :with_zone) %>">
+                    <%= short_time_ago(event.received_at) %>
+                  </time>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+          <p class="wh-events__retention">Kept for <%= pluralize(EventRetention.days, "day") %>.</p>
+          <% if @older %>
+            <%= link_to "Load older", url_for(@filters.merge(before: @events.last.received_at.iso8601(6))), class: "wh-button wh-button--block wh-button--small" %>
+          <% end %>
+        <% end %>
+      </turbo-frame>
+    </nav>
+
+    <turbo-frame id="event" class="wh-events__detail">
+      <%= render "workspaces/events/detail", event: @event if @event %>
+    </turbo-frame>
+  </div>
+<% end %>

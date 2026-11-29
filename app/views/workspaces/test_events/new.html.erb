@@ -1,0 +1,57 @@
+<% content_for :title, "Send a test event · #{@endpoint.name}" %>
+<% new_url = new_organization_workspace_endpoint_test_event_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint) %>
+<% saved = @endpoint.signature_scheme == @form.provider && @endpoint.signing_secret.present? %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to @endpoint.name, organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint) %></p>
+    <h1 class="wh-page-header__title">Send a signed test event</h1>
+    <p class="wh-page-header__lead">A realistic sample, signed with your secret the way the provider signs it, so your signature check runs as in production.</p>
+  </div>
+</header>
+
+<div class="wh-replay">
+  <section class="wh-panel">
+    <h2 class="wh-panel__title">Sample</h2>
+    <div class="wh-segmented" role="group" aria-label="Provider">
+      <% TestEvents::PROVIDERS.each_key do |key| %>
+        <%= link_to TestEvents.name(key), "#{new_url}?provider=#{key}", aria: { pressed: key == @form.provider } %>
+      <% end %>
+    </div>
+    <%= form_with url: new_url, method: :get, class: "wh-test-event__type", data: { controller: "whq-auto-submit", action: "change->whq-auto-submit#queue" } do |f| %>
+      <%= hidden_field_tag :provider, @form.provider %>
+      <%= f.select :event_type, TestEvents.types(@form.provider), { selected: @form.event_type }, id: "test-event-type", "aria-label": "Event type" %>
+    <% end %>
+  </section>
+
+  <%= form_with model: @form, scope: :test_event, url: organization_workspace_endpoint_test_events_url(organization_slug: current_organization,
+                                                 workspace_slug: current_workspace, endpoint_slug: @endpoint), class: "wh-form wh-replay", data: { turbo: false } do |f| %>
+    <%= render "shared/form_errors", record: @form %>
+    <%= f.hidden_field :provider %>
+    <%= f.hidden_field :event_type %>
+
+    <section class="wh-panel">
+      <h2 class="wh-panel__title"><%= @form.provider_name %> <%= @form.event_type %></h2>
+      <div class="wh-field">
+        <%= f.label :secret, "Signing secret", class: "wh-field__label" %>
+        <%= f.password_field :secret, autocomplete: "new-password", maxlength: 500,
+                                      placeholder: saved ? "Saved for this endpoint: #{@endpoint.masked_signing_secret}" : (@form.provider == "stripe" ? "whsec_…" : "The secret your app verifies with") %>
+        <p class="wh-field__hint">
+          <% if saved %>Signed with this endpoint's saved secret unless you enter another.<% else %>Not stored. Save it under the endpoint's signature checks to skip this next time.<% end %>
+        </p>
+      </div>
+      <div class="wh-field">
+        <%= f.label :body, "Body", class: "wh-field__label" %>
+        <%= f.text_area :body, rows: 16, autoSize: { minRows: 10, maxRows: 30 }, spellcheck: false, className: "wh-code-editor" %>
+        <p class="wh-field__hint">Edit it as you like: it's signed exactly as sent.</p>
+      </div>
+    </section>
+
+    <%= render "workspaces/event_replays/targets", f:, edit: @form, tunnel: @tunnel, endpoint: @endpoint %>
+
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--primary">Sign and send</button>
+      <%= link_to "Cancel", organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint), class: "wh-button" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,17 @@
+/* Page-wide defaults, from the Ant Design tokens. */
+body {
+  min-height: 100vh;
+  background: var(--wh-color-bg-layout);
+  color: var(--wh-color-text);
+  font-family: var(--wh-font-family);
+  font-size: var(--wh-font-size);
+  line-height: var(--wh-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--wh-font-family-code);
+}

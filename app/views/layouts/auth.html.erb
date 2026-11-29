@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-color-scheme="auto">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <body class="wh-auth">
+    <main class="wh-auth__main">
+      <%= link_to root_url, class: "wh-logo", aria: { label: "WebhookHQ home" } do %>
+        <%= render "shared/logo" %>
+      <% end %>
+
+      <div class="wh-auth__card">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </div>
+
+      <% if (documents = Consent.documents).any? %>
+        <p class="wh-auth__footer">
+          <%= safe_join([ (link_to "Privacy", documents["privacy"] if documents["privacy"]), link_to("Terms", documents["terms"]) ].compact, " · ") %>
+        </p>
+      <% end %>
+    </main>
+  </body>
+</html>

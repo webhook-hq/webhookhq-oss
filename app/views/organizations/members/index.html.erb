@@ -1,0 +1,102 @@
+<% content_for :title, "Members · #{current_organization.name}" %>
+<% memberships = current_organization.memberships.includes(:user).order(:created_at) %>
+<% invitations = current_organization.invitations.includes(:invited_by).order(:created_at) %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Members</h1>
+    <p class="wh-page-header__lead">
+      <%= pluralize(memberships.size, "member") %><%= ", and #{pluralize(invitations.size, "pending invitation")}" if invitations.any? %>.
+    </p>
+  </div>
+</header>
+
+<div class="wh-settings">
+  <% if current_membership.manager? %>
+    <section class="wh-settings__section" aria-labelledby="invite-title">
+      <div class="wh-settings__intro">
+        <h2 id="invite-title">Invite someone</h2>
+        <p>Add people to <%= current_organization.name %> by email, with the role they should have.</p>
+      </div>
+      <div class="wh-panel">
+        <%= form_with model: @invitation, url: organization_settings_invitations_url(organization_slug: current_organization), class: "wh-form" do |f| %>
+          <%= render "shared/form_errors", record: @invitation %>
+
+          <div class="wh-form__row">
+            <div class="wh-field">
+              <%= f.label :email, class: "wh-field__label" %>
+              <%= f.email_field :email, required: true, maxlength: 255, placeholder: "name@company.com", autocomplete: "off" %>
+            </div>
+            <div class="wh-field">
+              <%= f.label :role, class: "wh-field__label" %>
+              <%= f.select :role, role_options(current_membership.assignable_roles) %>
+            </div>
+            <button type="submit" class="wh-button wh-button--primary">Send invitation</button>
+          </div>
+          <p class="wh-field__hint">
+            They get an email with a link that only works for that address, for 7 days. Every member can open every workspace.
+          </p>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="wh-settings__section" aria-labelledby="members-title">
+    <div class="wh-settings__intro">
+      <h2 id="members-title">Members</h2>
+      <p>Everyone in <%= current_organization.name %> and their role.</p>
+    </div>
+    <ul class="wh-list" role="list" aria-label="Members">
+      <% memberships.each do |membership| %>
+        <% you = membership == current_membership %>
+        <li class="wh-list__item">
+          <div>
+            <p class="wh-list__title"><%= membership.user.name %><% if you %> <span class="wh-tag">You</span><% end %></p>
+            <p class="wh-list__meta"><%= membership.user.email %></p>
+          </div>
+          <div class="wh-list__actions">
+            <span class="wh-tag wh-tag--<%= membership.role %>" title="<%= RolesHelper::ROLE_DESCRIPTIONS[membership.role] %>"><%= role_name(membership.role) %></span>
+            <% items = member_action_items(membership) %>
+            <% if items.any? %>
+              <%= render "shared/switcher", label: "Manage", items:, placement: "bottomRight", trigger_class: "wh-button wh-button--small" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if invitations.any? %>
+    <section class="wh-settings__section" aria-labelledby="invitations-title">
+      <div class="wh-settings__intro">
+        <h2 id="invitations-title">Pending invitations</h2>
+        <p>Invitations that haven't been accepted yet. You can resend a link or revoke it.</p>
+      </div>
+      <ul class="wh-list" role="list" aria-label="Pending invitations">
+        <% invitations.each do |invitation| %>
+          <li class="wh-list__item">
+            <div>
+              <p class="wh-list__title"><%= invitation.email %></p>
+              <p class="wh-list__meta">
+                <%= role_name(invitation.role) %> ·
+                <% if invitation.expired? %>
+                  link expired
+                <% else %>
+                  link expires in <%= distance_of_time_in_words_to_now(invitation.expires_at) %>
+                <% end %>
+                <% if invitation.invited_by %>· invited by <%= invitation.invited_by.name %><% end %>
+              </p>
+            </div>
+            <% if current_membership.manager? && current_membership.assignable_roles.include?(invitation.role) %>
+              <div class="wh-list__actions">
+                <%= button_to "Resend", resend_organization_settings_invitation_url(organization_slug: current_organization, id: invitation), class: "wh-button wh-button--small" %>
+                <%= button_to "Revoke", organization_settings_invitation_url(organization_slug: current_organization, id: invitation), method: :delete,
+                              class: "wh-button wh-button--small wh-button--danger", form: { data: { turbo_confirm: "Revoke the invitation to #{invitation.email}?" } } %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

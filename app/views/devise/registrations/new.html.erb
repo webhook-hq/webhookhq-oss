@@ -1,0 +1,42 @@
+<% content_for :title, "Create your account" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Create your account</h1>
+  <% if pending_invitation %>
+    <p class="wh-auth__lead">Then you'll join <%= pending_invitation.organization.name %>. Use <%= pending_invitation.email %> to skip email confirmation.</p>
+  <% else %>
+  <% end %>
+</header>
+
+<%= render "devise/shared/social" %>
+
+<%= form_with model: resource, scope: resource_name, url: registration_url(resource_name), class: "wh-form" do |f| %>
+  <%= render "devise/shared/error_messages", resource: %>
+
+  <div class="wh-field">
+    <%= f.label :name, "Your name", class: "wh-field__label" %>
+    <%= f.text_field :name, autofocus: true, autocomplete: "name", required: true, maxlength: 100 %>
+  </div>
+
+  <div class="wh-field">
+    <%= f.label :email, "Work email", class: "wh-field__label" %>
+    <%= f.email_field :email, autocomplete: "email", required: true %>
+  </div>
+
+  <div class="wh-field">
+    <%= f.label :password, class: "wh-field__label" %>
+    <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: @minimum_password_length %>
+    <p class="wh-field__hint">At least <%= @minimum_password_length %> characters.</p>
+  </div>
+
+  <% if Consent.terms_required? %>
+    <label class="wh-consent">
+      <%= f.check_box :terms_of_service, required: true %>
+      <span><%= consent_text(ConsentWording.sign_up_terms) %></span>
+    </label>
+  <% end %>
+
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Create account</button>
+<% end %>
+
+<%= render "devise/shared/links" %>

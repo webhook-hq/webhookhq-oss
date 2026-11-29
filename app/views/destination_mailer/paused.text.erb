@@ -1,0 +1,19 @@
+<% email_meta eyebrow: "Delivery", reason: "Owners and admins of #{@organization.name} get this email." -%>
+Deliveries to <%= @label %> are paused
+
+<%= @label %> has been failing, so WebhookHQ paused forwarding <%= @endpoint.name %>'s webhooks to it.
+
+<%= text_facts([
+      [ "Destination", @label ],
+      [ "Host", (@host if @destination.name) ],
+      [ "Endpoint", @endpoint.name ],
+      [ "Failing since", @failing_since && l(@failing_since, format: :with_zone) ],
+      [ "Last failure", @last_failure ],
+      [ "Waiting", pluralize(@waiting, "delivery") ]
+    ]) %>
+
+Waiting deliveries aren't tried until you resume the destination, and they're kept for <%= pluralize(@retention_days, "day") %>, then deleted.
+
+Fix and resume: <%= @url %>
+
+Once your server is back, click Resume on the endpoint's settings.

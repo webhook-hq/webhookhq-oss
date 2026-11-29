@@ -1,0 +1,206 @@
+/* App shell: a sticky header (top bar with switchers, tab row) over full-width content. */
+.wh-app {
+  background: var(--wh-color-bg-layout);
+}
+
+.wh-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: var(--wh-line-width) solid var(--wh-color-split);
+  background: var(--wh-color-bg-container);
+}
+
+.wh-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-margin-xs);
+  min-height: 3.5rem;
+  padding-inline: max(var(--wh-padding), env(safe-area-inset-left, 0px)) max(var(--wh-padding), env(safe-area-inset-right, 0px));
+}
+
+.wh-topbar__divider {
+  color: var(--wh-color-text-quaternary);
+}
+
+.wh-topbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-margin-sm);
+  margin-left: auto;
+}
+
+.wh-switcher-mount {
+  display: inline-flex;
+
+  /* Ant Design's App wrapper (AppProvider) sits between the mount and the button; it takes no
+     part in layout, so the button sizes and truncates against the mount. Only the wrapper: the
+     server-rendered button shown before React mounts must keep its own box. */
+  > .ant-app {
+    display: contents;
+  }
+}
+
+.wh-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wh-margin-xs);
+  max-width: 16rem;
+  height: var(--wh-control-height);
+  padding-inline: var(--wh-padding-xs);
+  border: 0;
+  border-radius: var(--wh-border-radius);
+  background: transparent;
+  color: var(--wh-color-text);
+  font: inherit;
+  font-weight: var(--wh-font-weight-strong);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wh-color-fill-tertiary);
+  }
+
+  .anticon {
+    flex-shrink: 0;
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+  }
+
+  .anticon {
+    color: var(--wh-color-text-tertiary);
+    font-size: 0.7em;
+  }
+}
+
+/* Tabs under the top bar: the current one is underlined in the brand colour. */
+.wh-tabs {
+  display: flex;
+  gap: var(--wh-margin-xs);
+  padding-inline: max(var(--wh-padding), env(safe-area-inset-left, 0px)) max(var(--wh-padding), env(safe-area-inset-right, 0px));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wh-tabs__link {
+  padding: var(--wh-padding-xs) var(--wh-padding-xs) calc(var(--wh-padding-xs) - 2px);
+  border-bottom: 2px solid transparent;
+  color: var(--wh-color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--wh-color-text);
+  }
+
+  &[aria-current="page"] {
+    border-bottom-color: var(--wh-color-primary);
+    color: var(--wh-color-text-heading);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+    outline-offset: -2px;
+  }
+}
+
+.wh-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen, whatever's inside */
+  align-content: start;
+  gap: var(--wh-margin);
+  padding: var(--wh-padding-lg) max(var(--wh-padding-lg), env(safe-area-inset-right, 0px)) var(--wh-padding-xl) var(--wh-padding-lg);
+}
+
+/* System / Light / Dark switch (shared/_color_scheme). */
+.wh-scheme {
+  display: inline-flex;
+  padding: 2px;
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: 999px;
+}
+
+.wh-scheme__option {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wh-color-text-tertiary);
+  cursor: pointer;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover {
+    color: var(--wh-color-text);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+    outline-offset: 1px;
+  }
+}
+
+/* The chosen option is highlighted from <html data-color-scheme>, which is set before the first
+   paint, so it's right on every page visit without waiting for JavaScript. */
+:root[data-color-scheme="auto"] .wh-scheme__option--auto,
+:root[data-color-scheme="light"] .wh-scheme__option--light,
+:root[data-color-scheme="dark"] .wh-scheme__option--dark {
+  background: var(--wh-color-fill-secondary);
+  color: var(--wh-color-text);
+}
+
+/* Phones: the top bar keeps to the screen width. The logo shows only its mark, switchers
+   truncate, and the colour scheme moves to account settings (Preferences). Tabs scroll
+   sideways, fading at the edge to show there's more. */
+.wh-topbar > * {
+  flex-shrink: 0;
+}
+
+/* The switcher shrinks with its mount (flex items don't shrink below their content by default,
+   so without min-width the button would spill over the next divider and switcher). */
+.wh-topbar .wh-switcher-mount,
+.wh-topbar .wh-switcher {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+@media (max-width: 40rem) {
+  .wh-topbar {
+    gap: var(--wh-margin-xxs);
+  }
+
+  .wh-logo__name,
+  .wh-topbar .wh-scheme {
+    display: none;
+  }
+
+  .wh-topbar .wh-switcher {
+    max-width: 7.5rem;
+  }
+
+  /* The account menu shrinks with the switchers, so the organization and workspace names
+     keep a readable share of the width. */
+  .wh-topbar__end {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .wh-tabs {
+    mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+  }
+}
+
+/* The label truncates on its own, so the chevron always shows. */
+.wh-switcher__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

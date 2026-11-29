@@ -1,0 +1,5 @@
+<% { notice: "success", alert: "error" }.each do |key, kind| %>
+  <% if flash[key].present? %>
+    <p class="wh-alert wh-alert--<%= kind %>" role="<%= kind == "error" ? "alert" : "status" %>"><%= flash[key] %></p>
+  <% end %>
+<% end %>

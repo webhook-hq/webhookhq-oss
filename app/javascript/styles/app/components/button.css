@@ -1,0 +1,179 @@
+/* Native buttons and links that look like Ant Design's Button, built from the same tokens.
+   Use on <button>, <a> and Rails' button_to / form.submit:
+     <button class="wh-button wh-button--primary">Save</button>
+     <%= link_to "Docs", docs_path, class: "wh-button wh-button--link" %>
+   Variants: --primary, --text, --link. Modifiers: --danger, --small, --large, --block. */
+.wh-button {
+  --wh-button-color: var(--wh-color-text);
+  --wh-button-bg: var(--wh-color-bg-container);
+  --wh-button-border: var(--wh-color-border);
+  --wh-button-hover-color: var(--wh-color-primary-hover);
+  --wh-button-hover-bg: var(--wh-color-bg-container);
+  --wh-button-hover-border: var(--wh-color-primary-hover);
+  --wh-button-active-color: var(--wh-color-primary-active);
+  --wh-button-active-bg: var(--wh-color-bg-container);
+  --wh-button-active-border: var(--wh-color-primary-active);
+  --wh-button-shadow: 0 2px 0 var(--wh-control-tmp-outline);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wh-margin-xs);
+  height: var(--wh-control-height);
+  padding-inline: calc(var(--wh-padding-content-horizontal) - var(--wh-line-width));
+  border: var(--wh-line-width) solid var(--wh-button-border);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-button-bg);
+  box-shadow: var(--wh-button-shadow);
+  color: var(--wh-button-color);
+  font-family: inherit;
+  font-size: var(--wh-font-size);
+  font-weight: normal;
+  line-height: var(--wh-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color var(--wh-motion-duration-mid) var(--wh-motion-ease-in-out),
+    background-color var(--wh-motion-duration-mid) var(--wh-motion-ease-in-out),
+    border-color var(--wh-motion-duration-mid) var(--wh-motion-ease-in-out);
+
+  &:hover {
+    border-color: var(--wh-button-hover-border);
+    background: var(--wh-button-hover-bg);
+    color: var(--wh-button-hover-color);
+  }
+
+  &:active {
+    border-color: var(--wh-button-active-border);
+    background: var(--wh-button-active-bg);
+    color: var(--wh-button-active-color);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+    outline-offset: 1px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    border-color: var(--wh-color-border);
+    background: var(--wh-color-bg-container-disabled);
+    box-shadow: none;
+    color: var(--wh-color-text-disabled);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+.wh-button--primary {
+  --wh-button-color: var(--wh-color-bg-base);
+  --wh-button-bg: var(--wh-color-primary);
+  --wh-button-border: transparent;
+  --wh-button-hover-color: var(--wh-color-bg-base);
+  --wh-button-hover-bg: var(--wh-color-primary-hover);
+  --wh-button-hover-border: transparent;
+  --wh-button-active-color: var(--wh-color-bg-base);
+  --wh-button-active-bg: var(--wh-color-primary-active);
+  --wh-button-active-border: transparent;
+  --wh-button-shadow: 0 2px 0 var(--wh-control-outline);
+}
+
+.wh-button--text {
+  --wh-button-bg: transparent;
+  --wh-button-border: transparent;
+  --wh-button-hover-color: var(--wh-color-text);
+  --wh-button-hover-bg: var(--wh-color-bg-text-hover);
+  --wh-button-hover-border: transparent;
+  --wh-button-active-color: var(--wh-color-text);
+  --wh-button-active-bg: var(--wh-color-bg-text-active);
+  --wh-button-active-border: transparent;
+  --wh-button-shadow: none;
+}
+
+.wh-button--link {
+  --wh-button-color: var(--wh-color-link);
+  --wh-button-bg: transparent;
+  --wh-button-border: transparent;
+  --wh-button-hover-color: var(--wh-color-link-hover);
+  --wh-button-hover-bg: transparent;
+  --wh-button-hover-border: transparent;
+  --wh-button-active-color: var(--wh-color-link-active);
+  --wh-button-active-bg: transparent;
+  --wh-button-active-border: transparent;
+  --wh-button-shadow: none;
+}
+
+.wh-button--danger {
+  --wh-button-color: var(--wh-color-error);
+  --wh-button-border: var(--wh-color-error);
+  --wh-button-hover-color: var(--wh-color-error-hover);
+  --wh-button-hover-border: var(--wh-color-error-hover);
+  --wh-button-active-color: var(--wh-color-error-active);
+  --wh-button-active-border: var(--wh-color-error-active);
+  --wh-button-shadow: 0 2px 0 var(--wh-color-error-outline);
+
+  &.wh-button--primary {
+    --wh-button-color: var(--wh-color-bg-base);
+    --wh-button-bg: var(--wh-color-error);
+    --wh-button-border: transparent;
+    --wh-button-hover-color: var(--wh-color-bg-base);
+    --wh-button-hover-bg: var(--wh-color-error-hover);
+    --wh-button-hover-border: transparent;
+    --wh-button-active-color: var(--wh-color-bg-base);
+    --wh-button-active-bg: var(--wh-color-error-active);
+    --wh-button-active-border: transparent;
+  }
+
+  &.wh-button--text,
+  &.wh-button--link {
+    --wh-button-border: transparent;
+    --wh-button-hover-border: transparent;
+    --wh-button-active-border: transparent;
+    --wh-button-shadow: none;
+  }
+
+  &.wh-button--text {
+    --wh-button-hover-bg: var(--wh-color-error-bg);
+    --wh-button-active-bg: var(--wh-color-error-bg);
+  }
+}
+
+.wh-button--small {
+  height: var(--wh-control-height-sm);
+  padding-inline: calc(var(--wh-padding-xs) - var(--wh-line-width));
+  border-radius: var(--wh-border-radius-sm);
+  font-size: var(--wh-font-size);
+}
+
+.wh-button--large {
+  height: var(--wh-control-height-lg);
+  padding-inline: calc(var(--wh-padding-content-horizontal) - var(--wh-line-width));
+  border-radius: var(--wh-border-radius-lg);
+  font-size: var(--wh-font-size-lg);
+}
+
+.wh-button--block {
+  display: flex;
+  width: 100%;
+}
+
+/* Inline SVG icons (app/views/shared/icons) take the text colour and size. */
+.wh-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* A square button holding only an icon; it needs an aria-label. Used to delete, so it turns red. */
+.wh-button--icon {
+  --wh-button-color: var(--wh-color-text-tertiary);
+  --wh-button-hover-color: var(--wh-color-error);
+  --wh-button-hover-border: var(--wh-color-error-border-hover);
+  --wh-button-active-color: var(--wh-color-error-active);
+  --wh-button-active-border: var(--wh-color-error-active);
+
+  width: var(--wh-control-height);
+  padding: 0;
+}

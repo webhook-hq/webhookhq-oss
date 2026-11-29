@@ -1,0 +1,280 @@
+/* Forwarding: delivery states on events, and destinations in endpoint settings. */
+
+/* Status tags, mixed with the text colour so they stay readable in light and dark. */
+.wh-tag--success {
+  border-color: var(--wh-color-success-border);
+  background: var(--wh-color-success-bg);
+  color: var(--wh-color-success-text);
+}
+
+.wh-tag--warning {
+  border-color: var(--wh-color-warning-border);
+  background: var(--wh-color-warning-bg);
+  color: var(--wh-color-warning-text);
+}
+
+.wh-tag--error {
+  border-color: var(--wh-color-error-border);
+  background: var(--wh-color-error-bg);
+  color: var(--wh-color-error-text);
+}
+
+.wh-tag--processing {
+  border-color: var(--wh-color-info-border);
+  background: var(--wh-color-info-bg);
+  color: color-mix(in srgb, var(--wh-color-info) 70%, var(--wh-color-text));
+}
+
+/* A dot before an event's title in the list: how its deliveries went. */
+.wh-delivery-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--wh-margin-xxs);
+  border-radius: 50%;
+  vertical-align: 0.1em;
+
+  &.wh-delivery-dot--succeeded { background: var(--wh-color-success); }
+  &.wh-delivery-dot--failed { background: var(--wh-color-error); }
+  &.wh-delivery-dot--pending { background: var(--wh-color-warning); }
+  &.wh-delivery-dot--cancelled { background: var(--wh-color-text-quaternary); }
+}
+
+.wh-destination__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wh-margin-xxs) var(--wh-margin-xs);
+}
+
+.wh-destination__url {
+  font-family: var(--wh-font-family-code);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* An event's deliveries, one collapsible row per destination. */
+.wh-deliveries {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+  margin-bottom: var(--wh-margin-sm);
+}
+
+.wh-delivery {
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-bg-container);
+}
+
+.wh-delivery__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wh-margin-xxs) var(--wh-margin-xs);
+  padding: var(--wh-padding-xs) var(--wh-padding-sm);
+  cursor: pointer;
+  font-size: var(--wh-font-size-sm);
+  list-style: none;
+
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: var(--wh-color-fill-quaternary); }
+
+  /* A chevron that turns down when the delivery is open. */
+  &::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid var(--wh-color-text-tertiary);
+    border-bottom: 1.5px solid var(--wh-color-text-tertiary);
+    content: "";
+    transform: rotate(-45deg);
+    transition: transform var(--wh-motion-duration-fast);
+  }
+
+  [open] > &::before { transform: rotate(45deg); }
+}
+
+.wh-delivery__name {
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.wh-delivery__detail {
+  min-width: 0;
+  color: var(--wh-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.wh-delivery__body {
+  display: grid;
+  gap: var(--wh-margin-xs);
+  padding: var(--wh-padding-xs) var(--wh-padding-sm) var(--wh-padding-sm);
+  border-top: var(--wh-line-width) solid var(--wh-color-border-secondary);
+
+  & .wh-button { justify-self: start; }
+}
+
+.wh-delivery__label {
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-code--response {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+/* An edited replay's delivery: what was sent (Request) and what came back (Response), side by side. */
+.wh-delivery__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wh-margin-sm) var(--wh-margin-lg);
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wh-delivery__section {
+  display: grid;
+  align-content: start;
+  gap: var(--wh-margin-xs);
+  min-width: 0;
+}
+
+.wh-delivery__heading {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-sm);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+.wh-delivery__request-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wh-margin-xs);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-delivery__url {
+  min-width: 0;
+  font-family: var(--wh-font-family-code);
+  overflow-wrap: anywhere;
+}
+
+/* Sent headers, collapsed until asked for. */
+.wh-delivery__headers {
+  min-width: 0;
+
+  & > summary {
+    justify-self: start;
+    color: var(--wh-color-link);
+    font-size: var(--wh-font-size-sm);
+    cursor: pointer;
+  }
+
+  & .wh-kv { margin-top: var(--wh-margin-xxs); }
+  & .wh-kv th { width: 40%; }
+
+  /* No room for a name column on a phone: stack the name over its value. */
+  @media (width < 40rem) {
+    & .wh-kv tr { display: block; border-bottom: var(--wh-line-width) solid var(--wh-color-split); }
+    & .wh-kv th,
+    & .wh-kv td { display: block; width: auto; border-bottom: 0; }
+    & .wh-kv td { padding-top: 0; }
+  }
+}
+
+/* The body viewer inside a delivery: a lower cap, and bodies that weren't pretty-printed (Raw, and
+   Pretty for a body that isn't valid JSON; often one long line) wrap; pretty JSON scrolls. */
+.wh-body--compact .wh-body-tree {
+  max-height: 20rem;
+}
+
+.wh-body--compact .wh-code--body {
+  max-height: 20rem;
+
+  &.wh-code--wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.wh-attempts {
+  justify-self: start;
+  border-collapse: collapse;
+  font-size: var(--wh-font-size-sm);
+
+  & th {
+    color: var(--wh-color-text-tertiary);
+    font-weight: normal;
+    text-align: left;
+  }
+
+  & th, & td {
+    padding: 2px var(--wh-padding-lg) 2px 0;
+    vertical-align: top;
+  }
+
+  & td { overflow-wrap: anywhere; }
+}
+
+.wh-attempts__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wh-attempts__ok { color: color-mix(in srgb, var(--wh-color-success) 70%, var(--wh-color-text)); }
+.wh-attempts__error { color: var(--wh-color-error-text); }
+
+/* Edit and replay: method, path and query on one line; the body in a code font. */
+.wh-replay {
+  display: grid;
+  gap: var(--wh-margin);
+  max-width: 56rem; /* an editor reads best at a fixed width */
+
+  .wh-panel { display: grid; gap: var(--wh-margin-sm); }
+}
+
+.wh-replay__line {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--wh-margin-xs);
+
+  @media (width < 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A choice card's own field (the destination or URL), under its text. */
+.wh-replay__field {
+  grid-column: 2;
+  margin-top: var(--wh-margin-xs);
+}
+
+.wh-code-editor {
+  font-family: var(--wh-font-family-code) !important;
+  font-size: var(--wh-font-size-sm) !important;
+  line-height: 1.6 !important;
+}
+
+/* The signature debugger's row on an event, and its nudge when no secret is saved. */
+.wh-signature {
+  margin-bottom: var(--wh-margin-xs);
+
+  .wh-kv code { overflow-wrap: anywhere; }
+}
+
+.wh-signature-hint {
+  margin-bottom: var(--wh-margin-xs);
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-replay .wh-segmented {
+  justify-self: start;
+}
+
+.wh-test-event__type {
+  max-width: 22rem;
+  margin-top: var(--wh-margin-sm);
+}

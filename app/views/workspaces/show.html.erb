@@ -1,0 +1,55 @@
+<% content_for :title, "#{current_workspace.name} · #{current_organization.name}" %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title"><%= current_workspace.name %></h1>
+    <% if @endpoints.any? %>
+      <p class="wh-page-header__lead"><%= pluralize(@endpoints.size, "endpoint") %></p>
+    <% end %>
+  </div>
+  <div class="wh-form__actions">
+    <% if current_membership.manager? %>
+      <%= link_to "Workspace settings", edit_organization_settings_workspace_url(organization_slug: current_organization, slug: current_workspace), class: "wh-button" %>
+    <% end %>
+    <% if @endpoints.any? %>
+      <%= link_to "New endpoint", new_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace),
+                  class: "wh-button wh-button--primary" %>
+    <% end %>
+  </div>
+</header>
+
+<% if @endpoints.any? %>
+  <ul class="wh-list" role="list" aria-label="Endpoints">
+    <% @endpoints.each do |endpoint| %>
+      <% last = @last_received[endpoint.id] %>
+      <li class="wh-list__item wh-list__item--link">
+        <div>
+          <%= link_to endpoint.name, organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: endpoint),
+                      class: "wh-list__title wh-stretched-link" %>
+          <p class="wh-list__meta"><%= endpoint.url %></p>
+        </div>
+        <p class="wh-activity">
+          <% if last %>
+            <strong><%= pluralize(@recent_counts.fetch(endpoint.id, 0), "event") %></strong> in the last 24 h<br>
+            <span>last <%= short_time_ago(last) == "now" ? "just now" : "#{short_time_ago(last)} ago" %></span>
+          <% else %>
+            <span>No events yet</span>
+          <% end %>
+        </p>
+        <div class="wh-list__actions" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= endpoint.url %>">
+          <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy URL</button>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <section class="wh-empty wh-empty--wide">
+    <h2 class="wh-empty__title">Create your first endpoint</h2>
+    <p class="wh-empty__text">
+      An endpoint is a URL like <code><%= Rails.configuration.x.hosts.ingest %>/<%= current_organization.slug %>/k3x9p2q7m4</code> that you give
+      to Stripe, GitHub or any other service. Every request it receives shows up here, live.
+    </p>
+    <%= link_to "New endpoint", new_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace),
+                class: "wh-button wh-button--primary" %>
+  </section>
+<% end %>

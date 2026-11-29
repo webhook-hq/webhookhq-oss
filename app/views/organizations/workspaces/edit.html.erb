@@ -1,0 +1,49 @@
+<% content_for :title, "#{@workspace.name_was} settings" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "Workspaces", organization_settings_workspaces_url(organization_slug: current_organization) %></p>
+    <h1 class="wh-page-header__title"><%= @workspace.name_was %> settings</h1>
+  </div>
+</header>
+
+<div class="wh-settings">
+  <section class="wh-settings__section" aria-labelledby="general-title">
+    <div class="wh-settings__intro">
+      <h2 id="general-title">General</h2>
+      <p>The workspace's name and its address in the app.</p>
+    </div>
+    <div class="wh-panel">
+      <%= form_with model: @workspace, url: organization_settings_workspace_url(organization_slug: current_organization, slug: @workspace.slug_was),
+                    method: :patch, class: "wh-form" do |f| %>
+        <%= render "shared/form_errors", record: @workspace %>
+        <div class="wh-field">
+          <%= f.label :name, class: "wh-field__label" %>
+          <%= f.text_field :name, required: true, maxlength: 60 %>
+        </div>
+        <div class="wh-field">
+          <%= f.label :slug, "URL", class: "wh-field__label" %>
+          <%= f.text_field :slug, required: true, maxlength: 40, addonBefore: "#{Rails.configuration.x.hosts.app}/#{current_organization.slug}/" %>
+        </div>
+        <div class="wh-form__actions">
+          <button type="submit" class="wh-button wh-button--primary">Save</button>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <% if current_organization.workspaces.many? %>
+    <section class="wh-settings__section" aria-labelledby="delete-title">
+      <div class="wh-settings__intro">
+        <h2 id="delete-title">Delete workspace</h2>
+        <p>Can't be undone.</p>
+      </div>
+      <div class="wh-panel wh-panel--danger wh-danger-row">
+        <p class="wh-danger-row__text">Deletes its endpoints and their events. Their URLs stop accepting webhooks.</p>
+        <%= button_to "Delete workspace…", organization_settings_workspace_url(organization_slug: current_organization, slug: @workspace), method: :delete,
+                      class: "wh-button wh-button--danger",
+                      form: { data: { turbo_confirm: "Delete #{@workspace.name}? Its #{pluralize(@workspace.endpoints.size, "endpoint")} and their events are deleted, and their URLs stop working." } } %>
+      </div>
+    </section>
+  <% end %>
+</div>

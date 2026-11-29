@@ -1,0 +1,7 @@
+<% email_meta eyebrow: "Team", reason: "You're getting this because #{@inviter&.name || "someone"} invited #{@invitation.email} to #{@invitation.organization.name} on WebhookHQ." %>
+<h1>Join <%= @invitation.organization.name %> on WebhookHQ</h1>
+<p><%= @inviter ? "#{@inviter.name} (#{@inviter.email})" : "Someone" %> invited you to join <strong><%= @invitation.organization.name %></strong>
+  as <%= role_with_article(@invitation.role) %>, to capture, debug and deliver webhooks together.</p>
+<%= email_button "Accept the invitation", @url %>
+<p class="email-muted">The link works for <%= distance_of_time_in_words(Invitation::EXPIRES_IN) %>, for <%= @invitation.email %> only.
+  If you weren't expecting this, you can ignore this email.</p>

@@ -1,0 +1,37 @@
+<% content_for :title, "Secret header · #{@endpoint.name}" %>
+<% curl = %(curl -X POST #{@endpoint.url} \\\n  -H "#{@endpoint.auth_header_example(@endpoint.auth_secret)}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"type": "test.event"}') %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to @endpoint.name, organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint) %></p>
+    <h1 class="wh-page-header__title"><%= @endpoint.name %> now needs a secret header</h1>
+    <p class="wh-page-header__lead">
+      Copy the secret now; it's the only time it's shown. Requests without it get <code>401</code> and aren't stored.
+    </p>
+  </div>
+</header>
+
+<section class="wh-panel wh-form wh-stack--narrow">
+  <div class="wh-token" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= @endpoint.auth_secret %>">
+    <code><%= @endpoint.auth_secret %></code>
+    <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy</button>
+  </div>
+
+  <div class="wh-field">
+    <p class="wh-field__label">Senders add this header</p>
+    <pre class="wh-code"><code><%= @endpoint.auth_header_example(@endpoint.auth_secret) %></code></pre>
+  </div>
+
+  <div class="wh-field">
+    <p class="wh-field__label">Try it</p>
+    <div class="wh-snippet" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= curl %>">
+      <pre class="wh-code"><code><%= curl %></code></pre>
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy</button>
+    </div>
+  </div>
+
+  <div class="wh-form__actions">
+    <%= link_to "Done", organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace, slug: @endpoint),
+                class: "wh-button wh-button--primary" %>
+  </div>
+</section>

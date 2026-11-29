@@ -1,0 +1,20 @@
+<title><%= content_for?(:title) ? safe_join([ yield(:title), " · WebhookHQ" ]) : "WebhookHQ" %></title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="application-name" content="WebhookHQ">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<%# The saved light/dark choice, applied before the first paint (config/initializers/color_scheme.rb). %>
+<script><%= COLOR_SCHEME_SCRIPT.html_safe %></script>
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+<%= yield :head %>
+
+<link rel="icon" href="/icon-bracket.png" type="image/png">
+<link rel="icon" href="/icon-bracket.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon-bracket.png">
+<link rel="manifest" href="<%= pwa_manifest_path %>">
+
+<%= vite_client_tag %>
+<%= vite_react_refresh_tag %>
+<%= vite_stylesheet_tag "application.css", "data-turbo-track": "reload" %>
+<%= vite_javascript_tag "application", "data-turbo-track": "reload" %>

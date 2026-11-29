@@ -1,0 +1,15 @@
+<%# "Continue with GitHub/Google/Microsoft" buttons for the providers that are configured. Each is a
+    POST with the CSRF token (OmniAuth refuses GET); Turbo is off because the request ends up
+    on the provider's site. Shows nothing when no provider is configured. A new account agrees to
+    the terms on the next step (SocialSignUpsController), so these buttons carry no terms note. %>
+<% if Identity.enabled_providers.any? %>
+  <div class="wh-social">
+    <% Identity.enabled_providers.each do |provider| %>
+      <%= button_to omniauth_authorize_url(:user, provider), class: "wh-button wh-button--large wh-button--block", data: { turbo: false } do %>
+        <%= render "devise/shared/icons/#{provider}" %>
+        Continue with <%= Identity.provider_name(provider) %>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="wh-divider"><span>or</span></p>
+<% end %>

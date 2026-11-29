@@ -1,0 +1,14 @@
+# Action Cable uses Valkey (Redis-compatible) pub/sub, so broadcasts from
+# background jobs reach browsers without writing to Postgres.
+development:
+  adapter: redis
+  url: <%= WhqEnv.redis_url("redis://localhost:6379/1") %>
+  channel_prefix: webhookhq_development
+
+test:
+  adapter: test
+
+production:
+  adapter: redis
+  url: <%= WhqEnv.redis_url("redis://localhost:6379/1") %>
+  channel_prefix: webhookhq_production

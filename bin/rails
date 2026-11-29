@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+require_relative "../config/whq_env"
+
+# `bin/rails server --ssl` (and `bin/dev --ssl`, which sets WHQ_SSL) serves development over https
+# with a mkcert certificate for the local hosts, made in config/ssl (git-ignored) the first time.
+# Rails reads the binding from BINDING; config/initializers/hosts.rb then makes links https.
+if %w[s server].include?(ARGV.first) && (ARGV.delete("--ssl") || WhqEnv.fetch("SSL") == "true")
+  ssl = File.expand_path("../config/ssl", __dir__)
+  cert, key = "#{ssl}/development.pem", "#{ssl}/development-key.pem"
+  unless File.exist?(cert) && File.exist?(key)
+    env_file = File.expand_path("../.env", __dir__)
+    domain = (File.read(env_file)[/^WHQ_DOMAIN=(\S+)/, 1] if File.exist?(env_file)) || "webhookhq.test"
+    Dir.mkdir(ssl) unless Dir.exist?(ssl)
+    made = system("mkcert", "-install") && system("mkcert", "-cert-file", cert, "-key-file", key,
+                                                   domain, "www.#{domain}", "app.#{domain}", "in.#{domain}", "localhost", "127.0.0.1", "::1")
+    abort "Couldn't make the certificate: install mkcert (brew install mkcert nss) and try again." unless made
+  end
+  ENV["WHQ_SSL"] = "true" # conventions:allow env-prefix
+  ENV["BINDING"] = "ssl://localhost?cert=#{cert}&key=#{key}"
+end
+
+APP_PATH = File.expand_path("../config/application", __dir__)
+require_relative "../config/boot"
+require "rails/commands"

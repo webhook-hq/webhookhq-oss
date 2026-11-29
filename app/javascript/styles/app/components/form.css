@@ -1,0 +1,321 @@
+/* Forms: fields with labels, hints and errors; flash and error alerts. Inputs themselves are
+   Ant Design's (ApplicationFormBuilder); buttons are native .wh-button. */
+.wh-form {
+  display: grid;
+  gap: var(--wh-margin);
+
+  /* Inputs at a readable width, however wide the panel. */
+  > .wh-field,
+  > .wh-field__hint,
+  > .wh-form__row,
+  > .wh-choices,
+  > .wh-key-value {
+    max-width: 48rem;
+  }
+}
+
+.wh-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-field {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+}
+
+.wh-field__label {
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+.wh-field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-field__aside {
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-field__hint {
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* A text area that grows with its text (TextArea's autoSize) sets its own height. It measures
+   from height 0, so the height can't animate: Ant Design's transition would hand it the old height. */
+.wh-textarea--fit,
+.wh-textarea--fit textarea {
+  resize: none;
+  transition-property: border-color, box-shadow, background-color;
+}
+
+.wh-alert {
+  padding: var(--wh-padding-sm) var(--wh-padding);
+  border: var(--wh-line-width) solid;
+  border-radius: var(--wh-border-radius);
+  font-size: var(--wh-font-size-sm);
+
+  ul {
+    margin-top: var(--wh-margin-xxs);
+    padding-left: var(--wh-padding-lg);
+  }
+}
+
+.wh-alert--success {
+  border-color: var(--wh-color-success-border);
+  background: var(--wh-color-success-bg);
+}
+
+.wh-alert--error {
+  border-color: var(--wh-color-error-border);
+  background: var(--wh-color-error-bg);
+}
+
+.wh-alert--warning {
+  border-color: var(--wh-color-warning-border);
+  background: var(--wh-color-warning-bg);
+}
+
+/* Links in our own content. Scoped, so Ant Design's menus and popups keep their own link styles. */
+:where(.wh-main, .wh-auth__card, .wh-auth__footer) a:not([class]),
+.wh-field__aside {
+  color: var(--wh-color-link);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--wh-color-link-hover);
+  }
+}
+
+/* Fields side by side with the submit button at the end, e.g. email + role + Invite.
+   Stacks on narrow screens. */
+.wh-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 10rem) auto;
+  align-items: end;
+  gap: var(--wh-margin-sm);
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ant-select {
+    width: 100%;
+  }
+}
+
+/* Two fields side by side, of equal width (name and email); stacked on phones. */
+.wh-form__row--halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--wh-margin-sm);
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ant Design fields (ApplicationFormBuilder): keeps the field's height while the component loads,
+   and fills the field's width like a native input. */
+.wh-field-mount {
+  min-height: var(--wh-control-height);
+
+  .ant-select,
+  .ant-picker {
+    width: 100%;
+  }
+
+  /* A long prefix (addonBefore, e.g. the app host and organization before a workspace URL) goes
+     above the input on phones and wraps, instead of pushing the field wider than the page. */
+  @media (max-width: 40rem) {
+    .ant-input-group {
+      display: grid;
+    }
+
+    .ant-input-group-addon {
+      width: auto;
+      padding-block: var(--wh-padding-xxs);
+      border-inline-end: var(--wh-line-width) solid var(--wh-input-color-border);
+      border-bottom: 0;
+      border-radius: var(--wh-border-radius) var(--wh-border-radius) 0 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
+
+    .ant-input-group > .ant-input {
+      border-radius: 0 0 var(--wh-border-radius) var(--wh-border-radius);
+    }
+  }
+}
+
+.wh-form__row--two {
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A choice between a few options with descriptions, as cards (native radio buttons):
+     <fieldset class="wh-choices"><legend class="wh-field__label">Type</legend>
+       <label class="wh-choice"><input type="radio" ...>
+         <span class="wh-choice__title">Personal</span><span class="wh-choice__text">…</span></label>
+     </fieldset> */
+.wh-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--wh-margin-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--wh-margin-xxs);
+    padding: 0;
+  }
+}
+
+.wh-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--wh-margin-xs);
+  align-items: baseline;
+  padding: var(--wh-padding-sm) var(--wh-padding);
+  border: var(--wh-line-width) solid var(--wh-color-border);
+  border-radius: var(--wh-border-radius-lg);
+  background: var(--wh-color-bg-container);
+  cursor: pointer;
+  transition: border-color var(--wh-motion-duration-mid), background var(--wh-motion-duration-mid);
+
+  input {
+    grid-row: span 2;
+    margin: 0;
+    accent-color: var(--wh-color-primary);
+  }
+
+  &:hover {
+    border-color: var(--wh-color-primary-hover);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--wh-color-primary);
+    background: var(--wh-color-primary-bg);
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+    outline-offset: 1px;
+  }
+}
+
+.wh-choice__title {
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+.wh-choice__text {
+  grid-column: 2;
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* Choice cards one under another, for narrow forms. */
+.wh-choices--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wh-margin-xs);
+}
+
+/* A consent checkbox with its words (ConsentWording), which may link the operator's terms page.
+     <label class="wh-consent"><input type="checkbox" ...><span>I agree to the …</span></label> */
+.wh-consent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--wh-margin-xs);
+  align-items: start;
+  color: var(--wh-color-text);
+  font-size: var(--wh-font-size-sm);
+  cursor: pointer;
+
+  input {
+    margin: 0.3em 0 0; /* centred on the first line of the words */
+    accent-color: var(--wh-color-primary);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+/* A label with a compact control beside it, e.g. Appearance. */
+.wh-field--inline {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--wh-margin-sm);
+
+  .wh-field__hint {
+    grid-column: 1 / -1;
+  }
+}
+
+.wh-field--inline .wh-scheme {
+  justify-self: start;
+}
+
+/* Several one-button forms (button_to) side by side as one row of actions. */
+.wh-form__actions > form {
+  display: contents;
+}
+
+/* Rows of name/value fields that can be added and removed (whq_key_value_controller.js):
+     <fieldset class="wh-field wh-key-value"><legend class="wh-field__label">Headers</legend>
+       <div class="wh-key-value__rows"><div class="wh-key-value__row">[name] [value] [trash]</div></div>
+       <button class="wh-button wh-button--small wh-key-value__add">+ Add header</button>
+     </fieldset> */
+.wh-key-value {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--wh-margin-xxs);
+    padding: 0;
+  }
+}
+
+.wh-key-value__rows {
+  display: grid;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-key-value__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: var(--wh-margin-xs);
+  align-items: center;
+}
+
+.wh-key-value__add {
+  justify-self: start;
+  margin-top: var(--wh-margin-xs);
+}
+
+/* On phones the name and value stack, with the trash button beside both. */
+@media (width < 40rem) {
+  .wh-key-value__rows { gap: var(--wh-margin-md); }
+
+  .wh-key-value__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > :nth-child(2) { grid-column: 1; }
+    & > .wh-button--icon { grid-row: 1 / span 2; grid-column: 2; }
+  }
+}

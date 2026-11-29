@@ -1,0 +1,19 @@
+<%# Headers as name/value rows with + and trash buttons (whq_key_value_controller.js, HeaderPairs).
+    Locals: f, name (the param, e.g. "destination[header_pairs]"), pairs, legend, hint (HTML, optional),
+    value_placeholder (optional). %>
+<% id = name.parameterize(separator: "_") %>
+<fieldset class="wh-field wh-key-value" data-controller="whq-key-value">
+  <legend class="wh-field__label"><%= legend %></legend>
+  <div class="wh-key-value__rows" data-whq-key-value-target="rows">
+    <% (pairs.presence || [ {} ]).each_with_index do |pair, index| %>
+      <%= render "shared/header_row", f:, name:, pair:, id: "#{id}_#{index}", value_placeholder: local_assigns[:value_placeholder] %>
+    <% end %>
+  </div>
+  <template data-whq-key-value-target="template">
+    <%= render "shared/header_row", f:, name:, pair: {}, id: "#{id}_NEW_ROW", value_placeholder: local_assigns[:value_placeholder], autofocus: true %>
+  </template>
+  <button type="button" class="wh-button wh-button--small wh-key-value__add" data-action="whq-key-value#add">
+    <%= render "shared/icons/plus" %> Add header
+  </button>
+  <% if local_assigns[:hint] %><p class="wh-field__hint"><%= hint %></p><% end %>
+</fieldset>

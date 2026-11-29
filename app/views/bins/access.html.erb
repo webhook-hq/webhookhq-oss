@@ -1,0 +1,31 @@
+<%# A bin's token form, for a browser whose session doesn't hold the bin's token. It says nothing
+    about the bin, so a bin that doesn't exist looks the same. Locals: slug. %>
+<% content_for :title, "Open a bin" %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Enter this bin's token</h1>
+    <p class="wh-page-header__lead">
+      A bin opens in the browser that made it. Anywhere else, it needs the token shown when it was made.
+    </p>
+  </div>
+</header>
+
+<div class="wh-stack wh-stack--narrow">
+  <section class="wh-panel">
+    <%= form_with url: bin_access_url(slug), class: "wh-form" do |f| %>
+      <div class="wh-field">
+        <%= f.label :token, "Token", class: "wh-field__label" %>
+        <%= f.text_field :token, value: nil, autofocus: true, autocomplete: "off", required: true, maxlength: 100, spellcheck: false %>
+      </div>
+      <div class="wh-form__actions">
+        <button type="submit" class="wh-button wh-button--primary">Open bin</button>
+      </div>
+    <% end %>
+  </section>
+
+  <p class="wh-field__hint">
+    Lost the token? It can't be shown again, and bins are deleted after <%= distance_of_time_in_words(Bin::LIFETIME) %>.
+    <%= link_to "Create a new bin", new_bin_url %>.
+  </p>
+</div>

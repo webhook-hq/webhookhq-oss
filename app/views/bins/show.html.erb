@@ -1,0 +1,66 @@
+<% content_for :title, "Instant bin" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from(*RefreshEndpointJob.stream(@bin.id)) %>
+
+<header class="wh-page-header wh-page-header--compact">
+  <div class="wh-endpoint-title">
+    <h1 class="wh-page-header__title">Instant bin</h1>
+    <span class="wh-tag" title="Deleted with its events on <%= l(@bin.expires_at, format: :with_zone) %>">Expires in <%= distance_of_time_in_words_to_now(@bin.expires_at) %></span>
+    <span class="wh-tag <%= "wh-tag--warning" if Bin.events_today(@bin.id) >= Bin::DAILY_LIMIT %>"><%= Bin.events_today(@bin.id) %> of <%= Bin::DAILY_LIMIT %> today</span>
+  </div>
+</header>
+
+<%# Two URLs that look alike: the capture URL only receives, the viewer URL is this page. %>
+<dl class="wh-bin-urls">
+  <dt>Send webhooks to</dt>
+  <dd class="wh-url" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= @bin.url %>">
+    <code><%= @bin.url %></code>
+    <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy URL</button>
+  </dd>
+  <dt>View them at</dt>
+  <dd class="wh-url" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= bin_url(@bin) %>">
+    <code><%= bin_url(@bin) %></code>
+    <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy viewer URL</button>
+  </dd>
+</dl>
+<p class="wh-field__hint wh-bin-urls__note">The viewer URL opens in this browser straight away; anywhere else it asks for the bin's token. Opening the first URL in a browser sends the bin a GET webhook.</p>
+
+<% if @new_token %>
+  <%# Shown once, right after the bin is made; permanent, so live updates (morph refreshes) keep it. %>
+  <section id="bin-token" class="wh-panel wh-bin-token" data-turbo-permanent
+           data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= @new_token %>">
+    <div>
+      <h2 class="wh-panel__title">Save this token</h2>
+      <p class="wh-field__hint">It's the only way into this bin from another browser or after this session ends. It isn't shown again.</p>
+    </div>
+    <div class="wh-token">
+      <code><%= @new_token %></code>
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy token</button>
+    </div>
+  </section>
+<% end %>
+
+<% if @events.empty? %>
+  <% sample = %(curl -X POST #{@bin.url} \\\n  -H "Content-Type: application/json" \\\n  -d '{"type": "test.event", "hello": "world"}') %>
+  <section class="wh-empty wh-empty--wide">
+    <span class="wh-live">Listening</span>
+    <h2 class="wh-empty__title">Waiting for the first webhook</h2>
+    <p class="wh-empty__text">Paste the URL above into any service that sends webhooks, or send a test from your terminal. It appears here instantly.
+      This browser can come back to this page; anywhere else, open it and enter the bin's token.</p>
+    <div class="wh-snippet" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= sample %>">
+      <pre class="wh-code"><code><%= sample %></code></pre>
+      <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy</button>
+    </div>
+  </section>
+<% else %>
+  <div class="wh-events">
+    <%= render "events/list", events: @events, selected: @event, link: ->(event) { bin_event_url(@bin, event) }, older_url: nil,
+                              note: safe_join([ "Deleted with the bin in #{distance_of_time_in_words_to_now(@bin.expires_at)}. ",
+                                                link_to("Sign up", sign_up_url), " to keep endpoints and history." ]) %>
+
+    <turbo-frame id="event" class="wh-events__detail">
+      <%# Bins have no workspace, members or destinations: no deliveries and no members' actions. %>
+      <%= render "workspaces/events/detail", event: @event, deliveries: false, actions: false if @event %>
+    </turbo-frame>
+  </div>
+<% end %>

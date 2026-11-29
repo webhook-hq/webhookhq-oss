@@ -1,0 +1,22 @@
+<%# A delivery's attempts and its latest response. Locals: delivery. %>
+<% if delivery.attempts.any? %>
+  <table class="wh-attempts">
+    <thead><tr><th scope="col">#</th><th scope="col">Sent</th><th scope="col">Result</th><th scope="col" class="wh-attempts__num">Took</th></tr></thead>
+    <tbody>
+      <% delivery.attempts.each do |attempt| %>
+        <tr>
+          <td><%= attempt["number"] %></td>
+          <td><time datetime="<%= attempt["at"] %>"><%= l(attempt_time(attempt), format: :with_zone) %></time></td>
+          <td class="<%= attempt["status"].to_i.between?(200, 299) ? "wh-attempts__ok" : "wh-attempts__error" %>"><%= attempt_outcome(attempt) %></td>
+          <td class="wh-attempts__num"><%= attempt["duration_ms"] %> ms</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if (body = delivery.latest_attempt["body"]).present? %>
+    <p class="wh-delivery__label">Latest response<%= " (first 16 KB)" if body.bytesize >= Forwarding::Client::BODY_LIMIT - 4 %></p>
+    <pre class="wh-code wh-code--response"><code><%= body %></code></pre>
+  <% end %>
+<% else %>
+  <p class="wh-empty-note">Not sent yet.</p>
+<% end %>

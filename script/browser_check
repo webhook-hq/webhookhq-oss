@@ -1,0 +1,97 @@
+#!/usr/bin/env ruby
+# Screenshots pages of the development app at desktop and phone width, light and dark, and reports
+# error pages, console errors, failed requests and sideways scrolling (lib/browser_check.rb).
+# Signs in as the preview user (claude-preview@example.com, created in the development database
+# if missing) and starts a server on PORT if none is running. Exits 1 when it finds a problem.
+#
+#   script/browser_check /claude-preview/production            # app pages, signed in
+#   script/browser_check --widths 360 --schemes dark /account   # just one combination
+#   script/browser_check --anonymous /sign-in                    # app pages, signed out
+#
+# Screenshots go to tmp/browser_check/<time>/ (or --out); look at every one, the checks can't see
+# layout, alignment or copy.
+require "optparse"
+
+options = { widths: [ 1440, 360 ], schemes: %w[light dark], user: "claude-preview@example.com", anonymous: false }
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: script/browser_check [options] PAGE... (a path on the app, ingest:/path, or a URL)"
+  opts.on("--widths LIST", "comma-separated widths (default 1440,360)") { |v| options[:widths] = v.split(",").map(&:to_i) }
+  opts.on("--schemes LIST", "light, dark or both (default light,dark)") { |v| options[:schemes] = v.split(",") }
+  opts.on("--user EMAIL", "sign in as this development user (default the preview user)") { |v| options[:user] = v }
+  opts.on("--anonymous", "don't sign in") { options[:anonymous] = true }
+  opts.on("--out DIR", "where screenshots go") { |v| options[:out] = v }
+end
+pages = parser.parse(ARGV)
+abort(parser.help) if pages.empty?
+
+require_relative "../config/environment"
+abort "script/browser_check only runs against the development app." unless Rails.env.development?
+
+require "action_dispatch/testing/integration"
+require "net/http"
+
+port = Integer(ENV.fetch("PORT", 3000))
+hosts = Rails.configuration.x.hosts
+domain = Rails.configuration.x.domain
+
+def up?(port)
+  Net::HTTP.start("127.0.0.1", port, open_timeout: 1, read_timeout: 5) { |http| http.get("/up").is_a?(Net::HTTPSuccess) }
+rescue SystemCallError, Net::OpenTimeout, Net::ReadTimeout
+  false
+end
+
+unless up?(port)
+  log = Rails.root.join("log/browser_check_server.log")
+  puts "== Starting a server on port #{port} (log: #{log.relative_path_from(Rails.root)})"
+  server = Process.spawn("bin/rails", "server", "-p", port.to_s, "-P", "tmp/pids/browser_check.pid",
+    chdir: Rails.root.to_s, out: log.to_s, err: log.to_s)
+  at_exit { Process.kill("TERM", server) rescue nil } # rubocop:disable Style/RescueModifier
+  90.times { break if up?(port) ; sleep 1 }
+  abort "The server didn't start; see #{log}." unless up?(port)
+end
+
+# The preview user signs in through the real sign-in form, so the cookie is a normal session.
+cookies = []
+unless options[:anonymous]
+  email = options[:user]
+  if email == "claude-preview@example.com" && !User.exists?(email:)
+    user = User.create!(name: "Claude Preview", email:, password: "correct horse battery staple", confirmed_at: Time.current)
+    organization = Organization.create!(name: "Preview Co", slug: "claude-preview")
+    Membership.create!(organization:, user:, role: "owner")
+    organization.workspaces.create!(name: "Production", slug: "production")
+    puts "== Created the preview user with organization claude-preview and workspace production"
+  end
+  session = ActionDispatch::Integration::Session.new(Rails.application)
+  session.host! hosts.app
+  session.get "/sign-in"
+  # The sign-in form's own token: tokens are per form, and social sign-in buttons come first.
+  form = session.response.body[%r{<form[^>]*action="[^"]*/sign-in".*?</form>}m].to_s
+  token = form[/name="authenticity_token" value="([^"]+)"/, 1]
+  session.post "/sign-in", params: { authenticity_token: token, user: { email:, password: "correct horse battery staple" } }
+  value = session.cookies["_webhookhq_session"]
+  abort "Couldn't sign in as #{email} (status #{session.response.status}); it needs the preview password." unless session.response.redirect? && value
+  # The browser expects the cookie as Rails sends it: URL-escaped.
+  cookies << { name: "_webhookhq_session", value: CGI.escape(value), domain: hosts.app, path: "/", httponly: true }
+end
+
+urls = pages.map do |page|
+  case page
+  when %r{\Ahttps?://} then page
+  when /\A(app|ingest):(.*)\z/ then "http://#{hosts[$1.to_sym]}:#{port}#{$2}"
+  else "http://#{hosts.app}:#{port}#{page.start_with?("/") ? page : "/#{page}"}"
+  end
+end
+
+out = Rails.root.join(options[:out] || File.join("tmp/browser_check", Time.current.strftime("%Y%m%d-%H%M%S")))
+check = BrowserCheck.new(out:, widths: options[:widths], schemes: options[:schemes], cookies:,
+  host_rules: "MAP *.#{domain} 127.0.0.1, MAP #{domain} 127.0.0.1")
+results = check.run(urls)
+
+results.each do |shot|
+  path = Pathname(shot.file).relative_path_from(Rails.root)
+  puts "#{shot.ok? ? "ok  " : "FAIL"} #{shot.url} #{shot.width}px #{shot.scheme} -> #{path}"
+  shot.problems.each { |problem| puts "       #{problem}" }
+end
+failed = results.reject(&:ok?)
+puts "", failed.empty? ? "Browser check: no problems in #{results.size} screenshots" : "Browser check: #{failed.size} of #{results.size} screenshots have problems"
+exit(failed.empty? ? 0 : 1)

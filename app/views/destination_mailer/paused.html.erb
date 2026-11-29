@@ -1,0 +1,15 @@
+<% email_meta eyebrow: "Delivery", reason: "Owners and admins of #{@organization.name} get this email.",
+              preheader: "#{@label} has been failing, so WebhookHQ paused forwarding #{@endpoint.name}'s webhooks to it. #{pluralize(@waiting, "delivery")} waiting." %>
+<h1>Deliveries to <%= @label %> are paused</h1>
+<p><strong><%= @label %></strong> has been failing, so WebhookHQ paused forwarding <strong><%= @endpoint.name %></strong>'s webhooks to it.</p>
+<%= email_facts([
+      [ "Destination", @label ],
+      [ "Host", (@host if @destination.name), { mono: true } ],
+      [ "Endpoint", @endpoint.name ],
+      [ "Failing since", @failing_since && l(@failing_since, format: :with_zone) ],
+      [ "Last failure", @last_failure, { mono: true } ],
+      [ "Waiting", pluralize(@waiting, "delivery") ]
+    ]) %>
+<p>Waiting deliveries aren't tried until you resume the destination, and they're kept for <%= pluralize(@retention_days, "day") %>, then deleted.</p>
+<%= email_button "Fix and resume", @url %>
+<p class="email-muted">Once your server is back, click Resume on the endpoint's settings.</p>

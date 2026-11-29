@@ -1,0 +1,42 @@
+<% content_for :title, "Instant bin" %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Get a webhook URL instantly</h1>
+    <p class="wh-page-header__lead">
+      No account needed. Send anything to it and watch it arrive here, live. Bins take <%= Bin::DAILY_LIMIT %> webhooks a day
+      and are deleted after <%= distance_of_time_in_words(Bin::LIFETIME) %>.
+    </p>
+  </div>
+</header>
+
+<div class="wh-stack wh-stack--narrow">
+  <section class="wh-panel wh-danger-row">
+    <div>
+      <h2 class="wh-panel__title">New bin</h2>
+      <p class="wh-danger-row__text">You get a capture URL to paste into Stripe, GitHub or anything that sends webhooks, and a private page to watch it, with a token to open it from anywhere else.</p>
+    </div>
+    <%= button_to "Create a bin", bins_url, class: "wh-button wh-button--primary" %>
+  </section>
+
+  <% if @recent.any? %>
+    <section class="wh-stack">
+      <h2 class="wh-section-title">Your bins in this browser</h2>
+      <ul class="wh-list" role="list">
+        <% @recent.each do |bin| %>
+          <li class="wh-list__item">
+            <div>
+              <p class="wh-list__title wh-destination__url"><%= bin.url %></p>
+              <p class="wh-list__meta">Expires in <%= distance_of_time_in_words_to_now(bin.expires_at) %></p>
+            </div>
+            <%= link_to "Open", bin_url(bin), class: "wh-button wh-button--small" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <p class="wh-field__hint">
+    Need it to last, forward webhooks to your servers or share with your team? <%= link_to "Sign up", sign_up_url %>.
+  </p>
+</div>

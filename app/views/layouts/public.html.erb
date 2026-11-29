@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-color-scheme="auto">
+  <head>
+    <%= render "layouts/head" %>
+    <meta name="robots" content="noindex">
+  </head>
+
+  <%# Pages for people without an account (or not signed in): instant bins and shared events. %>
+  <body class="wh-app">
+    <header class="wh-header">
+      <div class="wh-topbar">
+        <%= link_to root_url, class: "wh-logo", aria: { label: "WebhookHQ home" } do %>
+          <%= render "shared/logo" %>
+        <% end %>
+        <div class="wh-topbar__end">
+          <%= render "shared/color_scheme" %>
+          <% if current_user %>
+            <%= link_to "Open WebhookHQ", app_root_url, class: "wh-button wh-button--small" %>
+          <% else %>
+            <%= link_to "Sign in", new_user_session_url, class: "wh-button wh-button--text wh-button--small" %>
+            <%= link_to "Sign up", sign_up_url, class: "wh-button wh-button--primary wh-button--small" %>
+          <% end %>
+        </div>
+      </div>
+      <%= render "shared/toasts" %>
+    </header>
+
+    <main class="wh-main">
+      <%= render "shared/flash_alerts" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

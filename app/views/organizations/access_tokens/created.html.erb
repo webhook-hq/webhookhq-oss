@@ -1,0 +1,26 @@
+<% content_for :title, "Token created · #{current_organization.name}" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow">Access tokens</p>
+    <h1 class="wh-page-header__title">“<%= @access_token.name %>” is ready</h1>
+    <p class="wh-page-header__lead">Copy it now. It's the only time it's shown; WebhookHQ keeps only a fingerprint of it.</p>
+  </div>
+</header>
+
+<section class="wh-panel wh-form">
+  <div class="wh-token" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= @access_token.token %>">
+    <code><%= @access_token.token %></code>
+    <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy</button>
+  </div>
+
+  <div>
+    <p class="wh-field__label">Use it with the CLI</p>
+    <pre class="wh-code"><code>whq login</code></pre>
+    <p class="wh-field__hint">Paste the token when it asks. In CI, set it as the <code>WHQ_TOKEN</code> environment variable instead.</p>
+  </div>
+
+  <div class="wh-form__actions">
+    <%= link_to "Done", organization_settings_access_tokens_url(organization_slug: current_organization), class: "wh-button wh-button--primary" %>
+  </div>
+</section>

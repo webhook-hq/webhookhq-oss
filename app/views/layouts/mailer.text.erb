@@ -1,0 +1,11 @@
+<% body = yield -%>
+<% settings = email_meta_value(:settings) -%>
+<%= body.rstrip %>
+
+--
+<%= email_reason %>
+Support: <%= Rails.configuration.x.support_email %>
+<% if settings -%>
+<%= settings[0] %>: <%= settings[1] %>
+<% end -%>
+<%= Rails.configuration.x.instance_name %>: <%= root_url %>

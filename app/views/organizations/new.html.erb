@@ -1,0 +1,23 @@
+<% content_for :title, "New organization" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">New organization</h1>
+  <p class="wh-auth__lead">An organization has its own members and workspaces. It starts with a "Default" workspace.</p>
+</header>
+
+<%= form_with model: @organization, url: organizations_url, class: "wh-form" do |f| %>
+  <%= render "shared/form_errors", record: @organization %>
+
+  <div class="wh-field">
+    <%= f.label :name, "Organization name", class: "wh-field__label" %>
+    <%= f.text_field :name, required: true, maxlength: 100, autofocus: true, placeholder: "Acme", autocomplete: "organization" %>
+    <p class="wh-field__hint">Usually your company or team. You can rename it and change its URL later.</p>
+  </div>
+
+  <%= f.hidden_field :time_zone, value: "", data: { controller: "whq-time-zone" } %>
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Create organization</button>
+<% end %>
+
+<ul class="wh-auth__links" role="list">
+  <li><%= link_to "Back to WebhookHQ", app_root_url %></li>
+</ul>

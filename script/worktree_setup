@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Prepares a git worktree to run beside the main checkout and other worktrees: its own .env
+# (copied from the main checkout's) with its own databases, ports and Valkey database, then
+# bin/setup. Slot 1-9 picks them: slot 2 uses webhookhq_*_wt2, port 3200, Vite 3236, Valkey 3.
+#   git worktree add ../webhookhq-wt2 -b my-feature && cd ../webhookhq-wt2
+#   script/worktree_setup 2
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+slot=${1:-}
+if ! [[ $slot =~ ^[1-9]$ ]]; then
+  echo "usage: script/worktree_setup <slot 1-9>" >&2
+  exit 1
+fi
+if [ "$(git rev-parse --git-dir)" = "$(git rev-parse --git-common-dir)" ]; then
+  echo "This is the main checkout, not a worktree; it keeps the default databases and ports." >&2
+  exit 1
+fi
+
+main=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+source_env="$main/.env"
+[ -f "$source_env" ] || source_env=.env.example
+
+overrides=(
+  "WHQ_DATABASE_SUFFIX=_wt$slot"
+  "PORT=$((3000 + slot * 100))"
+  "VITE_RUBY_PORT=$((3036 + slot * 100))"
+  "WHQ_REDIS_URL=redis://localhost:6379/$((1 + slot))"
+)
+pattern=$(printf '%s\n' "${overrides[@]}" | cut -d= -f1 | paste -sd'|' -)
+{
+  grep -Ev "^#?[[:space:]]*($pattern)=" "$source_env"
+  echo
+  echo "# This worktree (script/worktree_setup $slot)"
+  printf '%s\n' "${overrides[@]}"
+} > .env
+
+echo "== .env for slot $slot: ${overrides[*]}"
+bin/setup --skip-server

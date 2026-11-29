@@ -1,0 +1,34 @@
+<%# Where an edited replay or test event goes: the member's own tunnel, a destination or a URL.
+    Locals: f, edit (target, destination_id), tunnel (or nil), endpoint. %>
+  <section class="wh-panel">
+    <h2 class="wh-panel__title">Send to</h2>
+    <fieldset class="wh-choices wh-choices--stacked">
+      <legend class="wh-visually-hidden">Send to</legend>
+      <% if tunnel %>
+        <label class="wh-choice">
+          <%= f.radio_button :target, "tunnel" %>
+          <span class="wh-choice__title">My tunnel</span>
+          <span class="wh-choice__text"><%= tunnel.label %>, where whq listen is running.</span>
+        </label>
+      <% end %>
+      <% if endpoint.destinations.any? %>
+        <label class="wh-choice wh-replay__choice">
+          <%= f.radio_button :target, "destination" %>
+          <span class="wh-choice__title">A destination</span>
+          <span class="wh-choice__text">With the destination's own headers. One try, no retries.</span>
+          <span class="wh-replay__field">
+            <%= f.select :destination_id, endpoint.destinations.map { |d| [ d.label, d.id ] }, { selected: edit.destination_id || endpoint.destinations.first.id },
+                         "aria-label": "Destination" %>
+          </span>
+        </label>
+      <% end %>
+      <label class="wh-choice wh-replay__choice">
+        <%= f.radio_button :target, "url" %>
+        <span class="wh-choice__title">A URL</span>
+        <span class="wh-choice__text">Any public server. For your own machine, use whq listen and pick your tunnel.</span>
+        <span class="wh-replay__field">
+          <%= f.url_field :url, placeholder: "https://staging.example.com/webhooks", autocomplete: "off", spellcheck: false, "aria-label": "URL" %>
+        </span>
+      </label>
+    </fieldset>
+  </section>

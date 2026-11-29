@@ -1,0 +1,64 @@
+<% content_for :title, "Delete your account" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "Account settings", edit_user_registration_url %></p>
+    <h1 class="wh-page-header__title">Delete your account</h1>
+    <p class="wh-page-header__lead">This can't be undone. <%= link_to "Download your data", account_export_url, data: { turbo: false } %> first if you want a copy.</p>
+  </div>
+</header>
+
+<section class="wh-panel wh-form wh-stack--narrow">
+
+<% if @deletion.blocking_organizations.any? %>
+  <div class="wh-alert wh-alert--error" role="alert">
+    You're the only owner of
+    <%= safe_join(@deletion.blocking_organizations.map { |o| link_to(o.name, organization_settings_members_url(organization_slug: o)) }, ", ") %>,
+    which other people still use. Make someone else an owner, or delete the organization, first.
+  </div>
+<% end %>
+
+<dl class="wh-consequences">
+  <% if @deletion.organizations_to_delete.any? %>
+    <div>
+      <dt>Deleted with everything in them</dt>
+      <dd><%= @deletion.organizations_to_delete.map(&:name).to_sentence %> (you're the only member)</dd>
+    </div>
+  <% end %>
+  <% if @deletion.organizations_to_leave.any? %>
+    <div>
+      <dt>You leave, and they keep their data</dt>
+      <dd><%= @deletion.organizations_to_leave.map(&:name).to_sentence %></dd>
+    </div>
+  <% end %>
+  <div>
+    <dt>Also deleted</dt>
+    <dd>Your profile, sign-in history, connected GitHub, Google and Microsoft accounts and your access tokens.</dd>
+  </div>
+</dl>
+
+<% if @deletion.possible? %>
+  <%= form_with url: account_deletion_url, class: "wh-form" do |f| %>
+    <div class="wh-field">
+      <%= f.label :confirmation, "Type your email to confirm", class: "wh-field__label" %>
+      <%= f.text_field :confirmation, required: true, autocomplete: "off", spellcheck: false, placeholder: current_user.email %>
+    </div>
+    <% if current_user.password? %>
+      <div class="wh-field">
+        <%= f.label :current_password, class: "wh-field__label" %>
+        <%= f.password_field :current_password, autocomplete: "current-password", required: true %>
+      </div>
+    <% end %>
+    <% if current_user.two_factor_enabled? %>
+      <div class="wh-field">
+        <%= f.label :code, "Code from your authenticator app", class: "wh-field__label" %>
+        <%= f.text_field :code, autocomplete: "one-time-code", required: true, maxlength: 20 %>
+      </div>
+    <% end %>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--danger wh-button--primary">Delete my account</button>
+      <%= link_to "Keep my account", edit_user_registration_url, class: "wh-button" %>
+    </div>
+  <% end %>
+<% end %>
+</section>

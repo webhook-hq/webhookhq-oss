@@ -1,0 +1,204 @@
+/* Sign-in, sign-up and other account pages: a centred card. */
+.wh-auth {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--wh-color-primary) 10%, transparent), transparent 70%),
+    var(--wh-color-bg-layout);
+}
+
+.wh-auth__main {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--wh-margin-lg);
+  min-height: 100vh;
+  padding: calc(var(--wh-padding-xl) * 2) max(var(--wh-padding), env(safe-area-inset-right, 0px)) var(--wh-padding-xl) max(var(--wh-padding), env(safe-area-inset-left, 0px));
+}
+
+.wh-auth__card {
+  display: grid;
+  gap: var(--wh-margin-lg);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--wh-padding-xl);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: calc(var(--wh-border-radius-lg) * 1.5);
+  background: var(--wh-color-bg-container);
+  box-shadow: var(--wh-box-shadow-tertiary);
+}
+
+.wh-auth__header {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+}
+
+.wh-auth__title {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading3);
+  letter-spacing: -0.01em;
+}
+
+.wh-auth__lead {
+  color: var(--wh-color-text-secondary);
+}
+
+.wh-auth__links {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+  padding-top: var(--wh-padding);
+  border-top: var(--wh-line-width) solid var(--wh-color-split);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-auth__footer {
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+
+  a {
+    color: inherit;
+  }
+}
+
+.wh-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wh-margin-xs);
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+  text-decoration: none;
+}
+
+/* The mark is an ink tile in both schemes; the hairline keeps it from vanishing into a dark
+   background and blends into a light one. */
+.wh-logo__mark {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--wh-border-radius);
+  box-shadow: 0 0 0 var(--wh-line-width) var(--wh-color-border-secondary);
+}
+
+/* "Continue with GitHub/Google/Microsoft" buttons, then an "or" line before the email form. */
+.wh-social {
+  display: grid;
+  gap: var(--wh-margin-xs);
+
+  form {
+    display: contents;
+  }
+}
+
+.wh-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-margin-sm);
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: var(--wh-line-width) solid var(--wh-color-split);
+  }
+}
+
+/* Connected GitHub, Google and Microsoft accounts in account settings. */
+.wh-connections {
+  display: grid;
+  gap: var(--wh-margin-xs);
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--wh-margin-sm);
+    padding: var(--wh-padding-sm);
+    border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+    border-radius: var(--wh-border-radius);
+  }
+
+  form {
+    display: contents;
+  }
+}
+
+.wh-connections__name {
+  font-weight: var(--wh-font-weight-strong);
+}
+
+/* Numbered setup steps (two-factor setup). */
+.wh-steps {
+  display: grid;
+  gap: var(--wh-margin-lg);
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+
+  li {
+    position: relative;
+    display: grid;
+    gap: var(--wh-margin-sm);
+    padding-left: 2.25rem;
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--wh-color-primary-bg);
+      color: var(--wh-color-primary-text);
+      font-size: var(--wh-font-size-sm);
+      font-weight: var(--wh-font-weight-strong);
+    }
+  }
+}
+
+.wh-steps__title {
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+/* QR code on a white tile, so it scans in dark mode too. */
+.wh-qr {
+  justify-self: start;
+  width: 11rem;
+  padding: var(--wh-padding-xs);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-white);
+  line-height: 0;
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.wh-secret {
+  word-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+.wh-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wh-margin-xs);
+  padding: var(--wh-padding);
+  border: var(--wh-line-width) dashed var(--wh-color-border);
+  border-radius: var(--wh-border-radius);
+  font-family: var(--wh-font-family-code);
+  text-align: center;
+}
+
+/* A form button among the footer links (e.g. "Skip for now"), sized like the links. */
+.wh-auth__links .wh-button--link {
+  height: auto;
+  padding: 0;
+  font-size: inherit;
+}

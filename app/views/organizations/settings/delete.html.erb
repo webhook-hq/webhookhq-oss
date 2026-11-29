@@ -1,0 +1,49 @@
+<% content_for :title, "Delete #{@organization.name}" %>
+<% members = @organization.memberships.count - 1 %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "Settings", organization_settings_url(organization_slug: @organization) %></p>
+    <h1 class="wh-page-header__title">Delete <%= @organization.name %></h1>
+    <p class="wh-page-header__lead">This can't be undone.</p>
+  </div>
+</header>
+
+<section class="wh-panel wh-panel--danger wh-form">
+  <dl class="wh-consequences">
+    <div>
+      <dt>Deleted for everyone</dt>
+      <dd>
+        <%= pluralize(@organization.workspaces.count, "workspace") %> (<%= @organization.workspaces.map(&:name).to_sentence %>),
+        with their endpoints and events, and <%= pluralize(@organization.access_tokens.count, "access token") %>.
+      </dd>
+    </div>
+    <div>
+      <dt>Members</dt>
+      <dd><%= members.zero? ? "You're the only member." : "#{pluralize(members, "other member")} lose access and get an email about it." %></dd>
+    </div>
+  </dl>
+
+  <%= form_with url: organization_settings_url(organization_slug: @organization), method: :delete, class: "wh-form" do |f| %>
+    <div class="wh-field">
+      <%= f.label :confirmation, class: "wh-field__label" do %>Type <code><%= @organization.slug %></code> to confirm<% end %>
+      <%= f.text_field :confirmation, required: true, autocomplete: "off", spellcheck: false, autofocus: true %>
+    </div>
+    <% if current_user.password? %>
+      <div class="wh-field">
+        <%= f.label :current_password, class: "wh-field__label" %>
+        <%= f.password_field :current_password, autocomplete: "current-password", required: true %>
+      </div>
+    <% end %>
+    <% if current_user.two_factor_enabled? %>
+      <div class="wh-field">
+        <%= f.label :code, "Code from your authenticator app", class: "wh-field__label" %>
+        <%= f.text_field :code, autocomplete: "one-time-code", required: true, maxlength: 20 %>
+      </div>
+    <% end %>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--danger wh-button--primary">Delete organization</button>
+      <%= link_to "Cancel", organization_settings_url(organization_slug: @organization), class: "wh-button" %>
+    </div>
+  <% end %>
+</section>

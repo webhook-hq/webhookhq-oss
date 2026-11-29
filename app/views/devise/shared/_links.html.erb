@@ -1,0 +1,14 @@
+<ul class="wh-auth__links" role="list">
+  <% if controller_name != "sessions" %>
+    <li><%= link_to "Sign in", new_session_url(resource_name) %></li>
+  <% end %>
+  <% if devise_mapping.registerable? && controller_name != "registrations" %>
+    <li><%= link_to "Create an account", sign_up_url %></li>
+  <% end %>
+  <% if devise_mapping.confirmable? && controller_name != "confirmations" %>
+    <li><%= link_to "Resend the confirmation email", new_confirmation_url(resource_name) %></li>
+  <% end %>
+  <% if devise_mapping.lockable? && resource_class.unlock_strategy_enabled?(:email) && controller_name != "unlocks" %>
+    <li><%= link_to "Resend the unlock email", new_unlock_url(resource_name) %></li>
+  <% end %>
+</ul>

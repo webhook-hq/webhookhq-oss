@@ -1,0 +1,11 @@
+<% email_meta eyebrow: "Delivery", reason: "Owners and admins of #{@organization.name} get this email." %>
+<h1>Deliveries to <%= @label %> have resumed</h1>
+<p><strong><%= @label %></strong> was resumed, so <strong><%= @endpoint.name %></strong>'s webhooks are forwarded to it again.</p>
+<%= email_facts([
+      [ "Destination", @label ],
+      [ "Host", (@host if @destination.name), { mono: true } ],
+      [ "Endpoint", @endpoint.name ],
+      [ "Status", tag.span("● Forwarding", class: "email-status") ],
+      [ "Waiting", @released.zero? ? "Nothing was waiting." : "#{pluralize(@released, "waiting delivery")} #{@released == 1 ? "is" : "are"} being sent now." ]
+    ]) %>
+<%= email_button "See deliveries", @url %>

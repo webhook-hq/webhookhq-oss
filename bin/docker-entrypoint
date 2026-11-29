@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+# If running the rails server: create both databases (primary and audit) and load their schema,
+# or run new migrations on existing ones, then make sure the coming days' event partitions exist
+# before the first webhook arrives.
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+  ./bin/rails events:partitions
+fi
+
+exec "${@}"

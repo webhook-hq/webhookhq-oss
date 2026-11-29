@@ -1,0 +1,69 @@
+# PostgreSQL. Development and test connect to the Postgres container from compose.yaml.
+# Production connects over TLS unless WHQ_DATABASE_SSLMODE says otherwise.
+#
+# Two databases:
+# - primary: everything the app runs on. Solid Queue shares it on purpose: saving an event and
+#   queuing its work must happen in the same transaction.
+# - audit: paper_trail's versions (AuditVersion, db/audit_migrate), so the audit trail grows,
+#   is backed up and kept apart from the primary.
+#
+# Credentials are JSON secrets (config/whq_env.rb): WHQ_APP_DATABASE
+# ({"host", "port", "username", "password", "dbname"}) and, only when the audit database is on
+# another server, WHQ_AUDIT_DATABASE; otherwise the audit database uses WHQ_APP_DATABASE's server.
+#
+# Each process opens at most WHQ_DATABASE_POOL connections (default RAILS_MAX_THREADS, one a
+# thread). A process serving only the MCP host can have more threads than connections: its
+# waiting threads hold none (Mcp::Arrivals).
+#
+# WHQ_DATABASE_SUFFIX gives a git worktree its own development and test databases
+# (script/worktree_setup), so parallel checkouts never share data.
+<%
+  primary = WhqEnv.secret("APP_DATABASE")
+  audit = WhqEnv.secret("AUDIT_DATABASE")
+  audit_server = audit.empty? ? primary : audit
+  suffix = WhqEnv.fetch("DATABASE_SUFFIX", "")
+%>
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= WhqEnv.fetch("DATABASE_POOL") { ENV.fetch("RAILS_MAX_THREADS") { 5 } } %>
+  host: <%= primary.fetch("host", "localhost") %>
+  port: <%= primary.fetch("port", 5432) %>
+  username: <%= primary.fetch("username", "postgres") %>
+  password: <%= primary.fetch("password", "postgres") %>
+  # Skip Kerberos (GSSAPI) encryption negotiation. We never use it, and on macOS libpq's
+  # Kerberos lookup crashes forked processes such as Solid Queue workers (SIGSEGV).
+  gssencmode: disable
+
+audit: &audit
+  migrations_paths: db/audit_migrate
+  host: <%= audit_server.fetch("host", "localhost") %>
+  port: <%= audit_server.fetch("port", 5432) %>
+  username: <%= audit_server.fetch("username", "postgres") %>
+  password: <%= audit_server.fetch("password", "postgres") %>
+
+development:
+  primary:
+    <<: *default
+    database: webhookhq_development<%= suffix %>
+  audit:
+    <<: [*audit, *default]
+    database: webhookhq_audit_development<%= suffix %>
+
+test:
+  primary:
+    <<: *default
+    database: webhookhq_test<%= suffix %>
+  audit:
+    <<: [*audit, *default]
+    database: webhookhq_audit_test<%= suffix %>
+
+production:
+  primary: &production
+    <<: *default
+    database: <%= primary.fetch("dbname", "webhookhq_production") %>
+    sslmode: <%= WhqEnv.fetch("DATABASE_SSLMODE", "require") %>
+  audit:
+    <<: [*audit, *production]
+    database: <%= audit.fetch("dbname", "webhookhq_audit_production") %>

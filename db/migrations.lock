@@ -1,0 +1,3 @@
+# Every merged migration and its digest (bin/conventions: migrations-locked). Installs have run
+# these and never read them again: never change or remove a line; add one per new migration.
+# Empty until the first migration after the schema in db/structure.sql and db/audit_structure.sql.

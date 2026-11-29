@@ -1,0 +1,23 @@
+<% content_for :title, "Recovery codes" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "Account settings", edit_user_registration_url %></p>
+    <h1 class="wh-page-header__title">Save your recovery codes</h1>
+    <p class="wh-page-header__lead">
+      If you lose your device, each of these codes signs you in once. Keep them in a password manager.
+      This is the only time they're shown.
+    </p>
+  </div>
+</header>
+
+<section class="wh-panel wh-form wh-stack--narrow">
+
+<ul class="wh-recovery-codes" role="list">
+  <% @recovery_codes.each do |code| %>
+    <li><code><%= code %></code></li>
+  <% end %>
+</ul>
+
+<%= link_to "I've saved them", edit_user_registration_url, class: "wh-button wh-button--primary" %>
+</section>

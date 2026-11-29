@@ -1,0 +1,39 @@
+/* App styles (app.webhookhq.test), built on the files in styles/shared.
+
+   - Reusable styles are plain CSS3 classes (wh-*) in styles/app/components, using custom
+     properties, native nesting and cascade layers. No @apply.
+   - Tailwind utilities are for one-off layout tweaks in app views only.
+
+   Cascade layers, lowest priority first:
+   - tokens:     --wh-* variables generated from app/javascript/theme/theme.json
+   - theme:      Tailwind's theme, mapped to those tokens
+   - reset:      evens out browser defaults (our own; Tailwind's preflight isn't loaded)
+   - base:       page-wide defaults from the tokens
+   - antd:       Ant Design's component styles (StyleProvider layer)
+   - components: our reusable wh-* classes
+   - utilities:  Tailwind utilities and a few wh-* helpers */
+@layer tokens, theme, reset, base, antd, components, utilities;
+
+@import "../styles/shared/fonts.css" layer(base);
+@import "../styles/shared/tokens.css" layer(tokens);
+@import "tailwindcss/theme.css" layer(theme);
+@import "../styles/app/tailwind_theme.css";
+@import "../styles/shared/reset.css" layer(reset);
+@import "../styles/shared/base.css" layer(base);
+
+/* Reusable component classes. Anything styled the same way twice belongs here. */
+@import "../styles/app/components/page.css" layer(components);
+@import "../styles/app/components/button.css" layer(components);
+@import "../styles/app/components/form.css" layer(components);
+@import "../styles/app/components/auth.css" layer(components);
+@import "../styles/app/components/shell.css" layer(components);
+@import "../styles/app/components/message.css" layer(components);
+@import "../styles/app/components/events.css" layer(components);
+@import "../styles/app/components/deliveries.css" layer(components);
+
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/app/utilities.css" layer(utilities);
+
+/* Tailwind scans only app views and components. */
+@source "../../views";
+@source "../components";

@@ -1,0 +1,19 @@
+<% content_for :title, "Unlock your account" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Unlock your account</h1>
+  <p class="wh-auth__lead">Accounts lock after too many failed sign-ins. We'll email you an unlock link, or wait an hour.</p>
+</header>
+
+<%= form_with model: resource, scope: resource_name, url: unlock_url(resource_name), method: :post, class: "wh-form" do |f| %>
+  <%= render "devise/shared/error_messages", resource: %>
+
+  <div class="wh-field">
+    <%= f.label :email, class: "wh-field__label" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true %>
+  </div>
+
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Send unlock link</button>
+<% end %>
+
+<%= render "devise/shared/links" %>

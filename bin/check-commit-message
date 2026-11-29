@@ -1,0 +1,30 @@
+#!/bin/sh
+# Rejects a message that isn't a single-line Conventional Commit. CI runs it on each pull
+# request's title, which becomes the squash-merged commit on main (CONTRIBUTING.md).
+# Usage: bin/check-commit-message <path to a file holding the message>
+#   e.g. "feat: add signature debugger" or "fix(ingest): return 200 when payload is empty"
+
+file="$1"
+types="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+
+# Ignore git's comment lines and blank lines.
+lines=$(grep -v '^#' "$file" | sed '/^[[:space:]]*$/d')
+count=$(printf '%s\n' "$lines" | sed '/^$/d' | wc -l | tr -d ' ')
+subject=$(printf '%s\n' "$lines" | head -n 1)
+
+if [ "$count" -ne 1 ]; then
+  echo "Commit message must be exactly one line (found $count lines)." >&2
+  exit 1
+fi
+
+if ! printf '%s' "$subject" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [a-z0-9].*[^.]$"; then
+  echo "Commit message must follow Conventional Commits: <type>(<optional scope>): <lowercase description>" >&2
+  echo "Allowed types: $(echo $types | tr '|' ' ')" >&2
+  echo "Got: $subject" >&2
+  exit 1
+fi
+
+if [ "${#subject}" -gt 72 ]; then
+  echo "Commit message must be 72 characters or fewer (found ${#subject})." >&2
+  exit 1
+fi

@@ -1,0 +1,36 @@
+{
+  "token": {
+    "colorBgBase": "#0a0a0a",
+    "colorPrimary": "#fafafa",
+    "colorPrimaryHover": "#e4e4e7",
+    "colorPrimaryActive": "#d4d4d8",
+    "colorPrimaryBg": "#27272a",
+    "colorPrimaryBgHover": "#3f3f46",
+    "colorPrimaryBorder": "#a1a1aa",
+    "colorPrimaryBorderHover": "#d4d4d8",
+    "colorPrimaryText": "#fafafa",
+    "colorPrimaryTextHover": "#e4e4e7",
+    "colorPrimaryTextActive": "#d4d4d8",
+    "colorLink": "#fafafa",
+    "colorLinkHover": "#e4e4e7",
+    "colorLinkActive": "#d4d4d8",
+    "colorSuccess": "#4ade80",
+    "colorSuccessText": "#4ade80",
+    "colorError": "#f87171",
+    "colorErrorText": "#f87171",
+    "colorTextTertiary": "rgba(255, 255, 255, 0.5)",
+    "colorBgSpotlight": "#27272a"
+  },
+  "components": {
+    "Button": {
+      "primaryColor": "#0a0a0a",
+      "dangerColor": "#0a0a0a"
+    },
+    "Input": {
+      "colorBorder": "#78787e"
+    },
+    "Select": {
+      "colorBorder": "#78787e"
+    }
+  }
+}

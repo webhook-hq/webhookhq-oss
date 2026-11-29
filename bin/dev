@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
+fi
+
+# Default to port 3000 if not specified
+export PORT="${PORT:-3000}"
+
+# --ssl serves https (bin/rails server --ssl). Exported, so every process (jobs too) links to https.
+if [ "$1" = "--ssl" ]; then
+  shift
+  export WHQ_SSL=true
+  # Trusts mkcert's local certificate authority before foreman starts, as it may ask for a password.
+  [ -f config/ssl/development.pem ] || mkcert -install || exit 1
+fi
+
+# Let the debug gem allow remote connections,
+# but avoid loading until `debugger` is called
+export RUBY_DEBUG_OPEN="true"
+export RUBY_DEBUG_LAZY="true"
+
+exec foreman start -f Procfile.dev "$@"

@@ -1,0 +1,39 @@
+<%= form_with model: endpoint, url:, method:, class: "wh-form" do |f| %>
+  <%= render "shared/form_errors", record: endpoint %>
+
+  <div class="wh-field">
+    <%= f.label :name, class: "wh-field__label" %>
+    <%= f.text_field :name, autofocus: true, required: true, maxlength: 80, placeholder: "Stripe production" %>
+    <p class="wh-field__hint">What sends to it, so your team knows where events come from.</p>
+  </div>
+
+  <div class="wh-field">
+    <%= f.label :slug, "URL", class: "wh-field__label" %>
+    <% if endpoint.url_locked? %>
+      <div class="wh-url wh-url--locked">
+        <code><%= endpoint.url %></code>
+      </div>
+      <p class="wh-field__hint">
+        Locked: webhooks have arrived, so senders already use this URL and changing it would break them.
+        Create a new endpoint if you need a different URL.
+      </p>
+    <% else %>
+      <%= f.text_field :slug, maxlength: 48, addonBefore: "#{Rails.configuration.x.hosts.ingest}/#{current_organization.slug}/",
+                              placeholder: endpoint.persisted? ? nil : "random if left empty" %>
+      <p class="wh-field__hint">
+        <% if endpoint.persisted? %>
+          Changing it stops the old URL working: update every service that sends here first.
+        <% else %>
+          Lowercase letters, numbers and dashes, like <code>stripe-prod</code>. Leave empty for a random one, which is harder
+          for others to guess.
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <div class="wh-form__actions">
+    <button type="submit" class="wh-button wh-button--primary"><%= endpoint.persisted? ? "Save" : "Create endpoint" %></button>
+    <%= link_to "Cancel", endpoint.persisted? ? endpoint_url(endpoint) : organization_workspace_url(organization_slug: current_organization, workspace_slug: current_workspace),
+                class: "wh-button" %>
+  </div>
+<% end %>

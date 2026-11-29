@@ -1,0 +1,4 @@
+<%# Errors and warnings from the flash, inline at the top of the page content above the page header. %>
+<% flash_alerts.each do |kind, message| %>
+  <%= render "shared/message", placement: "inline", kind:, message: %>
+<% end %>

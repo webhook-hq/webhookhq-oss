@@ -1,0 +1,125 @@
+#!/usr/bin/env ruby
+# Writes WebhookHQ's static error pages from the template below, so they share one look:
+#   public/400, 404, 406-unsupported-browser, 422, 500.html   Rails (ErrorPages, allow_browser)
+# Each page is self-contained (inline styles and mark, system fonts after Geist), since it has to
+# show when the app or its assets are broken. The pages hold {{request_id}}, {{home_url}},
+# {{home_label}} and {{support_email}}, which ErrorPages fills in. Edit this file, then run it;
+# spec/lib/error_pages_spec.rb fails when a page differs from what it writes.
+#   script/error_pages            script/error_pages --check
+require "erb"
+
+ROOT = File.expand_path("..", __dir__)
+
+MARK = '<svg class="mark" viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#18181b"/>' \
+  '<path d="M11.5 6.5c-2 0-3 .9-3 2.8v2.4c0 1.3-.8 2.3-2.2 2.3 1.4 0 2.2 1 2.2 2.3v2.4c0 1.9 1 2.8 3 2.8M16.5 6.5c2 0 3 .9 3 2.8v2.4c0 1.3.8 2.3 2.2 2.3-1.4 0-2.2 1-2.2 2.3v2.4c0 1.9-1 2.8-3 2.8" ' \
+  'stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="14" r="2.2" fill="#fff"/></svg>'.freeze
+
+RAILS_FOOTER = <<~HTML.freeze
+  <p><a class="button" href="{{home_url}}">{{home_label}}</a></p>
+  <p class="meta">Need help? Email <a href="mailto:{{support_email}}">{{support_email}}</a> and quote this request id: <code>{{request_id}}</code></p>
+HTML
+
+PAGES = {
+  "public/400.html" => {
+    status: 400, title: "We couldn't understand that request",
+    text: "Something in the request wasn't valid. Go back and try again.", footer: RAILS_FOOTER
+  },
+  "public/404.html" => {
+    status: 404, title: "We can't find that page",
+    text: "The address may be mistyped, or the page may have moved.", footer: RAILS_FOOTER
+  },
+  "public/406-unsupported-browser.html" => {
+    status: 406, title: "Your browser isn't supported",
+    text: "WebhookHQ needs a recent version of Chrome, Edge, Firefox or Safari. Update your browser and try again.",
+    footer: RAILS_FOOTER
+  },
+  "public/422.html" => {
+    status: 422, title: "We couldn't make that change",
+    text: "The page may have been open too long, or the form was sent twice. Go back, reload the page and try again.",
+    footer: RAILS_FOOTER
+  },
+  "public/500.html" => {
+    status: 500, title: "Something went wrong on our side",
+    text: "It isn't something you did. Try again in a moment.", footer: RAILS_FOOTER
+  }
+}.freeze
+
+TEMPLATE = <<~'ERB'.freeze
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta name="robots" content="noindex, nofollow">
+      <meta name="color-scheme" content="light dark">
+      <title><%= page[:title] %> (<%= page[:status] %>) · WebhookHQ</title>
+      <link rel="icon" href="data:image/svg+xml,<%= ERB::Util.url_encode(MARK.sub(' class="mark"', ' xmlns="http://www.w3.org/2000/svg"')) %>">
+      <!-- Written by script/error_pages; edit that and run it again. -->
+      <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html { color-scheme: light dark; }
+        body {
+          display: grid;
+          min-height: 100vh;
+          margin: 0;
+          padding: 16px;
+          place-items: center;
+          background: #ffffff;
+          color: #18181b;
+          font-family: "Geist Variable", Geist, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          font-size: 16px;
+          line-height: 1.6;
+          -webkit-font-smoothing: antialiased;
+        }
+        main { width: min(100%, 30rem); }
+        .brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+        .mark { display: block; flex-shrink: 0; border-radius: 6px; }
+        .status { margin: 40px 0 4px; color: #52525b; font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+        h1 { margin: 0 0 12px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+        p { margin: 0 0 16px; color: #3f3f46; }
+        a { color: #18181b; }
+        .button { display: inline-block; margin-top: 8px; padding: 8px 16px; border-radius: 6px; background: #18181b; color: #ffffff; font-weight: 500; text-decoration: none; }
+        .button:hover { background: #3f3f46; }
+        a:focus-visible { outline: 2px solid #71717a; outline-offset: 2px; }
+        .meta { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e4e4e7; color: #52525b; font-size: 14px; }
+        code { padding: 1px 4px; border-radius: 4px; background: #f4f4f5; font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+        @media (prefers-color-scheme: dark) {
+          body { background: #0a0a0a; color: #fafafa; }
+          .mark { box-shadow: 0 0 0 1px #3f3f46; }
+          .status, .meta { color: #a1a1aa; }
+          p { color: #d4d4d8; }
+          a { color: #fafafa; }
+          .button { background: #fafafa; color: #0a0a0a; }
+          .button:hover { background: #e4e4e7; }
+          a:focus-visible { outline-color: #a1a1aa; }
+          .meta { border-top-color: #27272a; }
+          code { background: #27272a; }
+        }
+      </style>
+    </head>
+    <body>
+      <main>
+        <span class="brand"><%= MARK %>WebhookHQ</span>
+        <p class="status">Error <%= page[:status] %></p>
+        <h1><%= page[:title] %></h1>
+        <p><%= page[:text] %></p>
+  <%= page[:footer].gsub(/^/, "      ") -%>
+      </main>
+    </body>
+  </html>
+ERB
+
+# Returns the Hash of page paths (relative to the project) to their HTML.
+def pages = PAGES.to_h { |file, page| [ file, ERB.new(TEMPLATE, trim_mode: "-").result_with_hash(page:) ] }
+
+if ARGV.include?("--check")
+  stale = pages.reject { |file, html| File.exist?(File.join(ROOT, file)) && File.read(File.join(ROOT, file)) == html }.keys
+  abort "Out of date (run script/error_pages): #{stale.join(", ")}" if stale.any?
+  puts "Error pages are up to date"
+else
+  pages.each do |file, html|
+    Dir.mkdir(File.join(ROOT, File.dirname(file))) unless Dir.exist?(File.join(ROOT, File.dirname(file)))
+    File.write(File.join(ROOT, file), html)
+    puts "Wrote #{file}"
+  end
+end

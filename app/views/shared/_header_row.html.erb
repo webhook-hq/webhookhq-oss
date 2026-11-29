@@ -1,0 +1,12 @@
+<%# One header, as name and value inputs, and a trash button. Locals: f, name, pair, id, value_placeholder, autofocus. %>
+<div class="wh-key-value__row" data-whq-key-value-target="row">
+  <%= f.text_field :header_name, name: "#{name}[][name]", value: pair["name"], id: "#{id}_name", placeholder: "Header name",
+                                 maxlength: 100, autocomplete: "off", spellcheck: false, "aria-label": "Header name",
+                                 autofocus: local_assigns.fetch(:autofocus, false) %>
+  <%= f.text_field :header_value, name: "#{name}[][value]", value: pair["value"], id: "#{id}_value",
+                                  placeholder: local_assigns[:value_placeholder] || "Value", maxlength: 4000, autocomplete: "off",
+                                  spellcheck: false, "aria-label": "Header value" %>
+  <button type="button" class="wh-button wh-button--icon" data-action="whq-key-value#remove" aria-label="Remove header" title="Remove header">
+    <%= render "shared/icons/trash" %>
+  </button>
+</div>

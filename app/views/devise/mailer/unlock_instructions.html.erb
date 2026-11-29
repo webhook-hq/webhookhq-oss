@@ -1,0 +1,5 @@
+<% email_meta eyebrow: "Security", reason: "Security notices about your WebhookHQ account always go to its email address." %>
+<h1>Your account is locked</h1>
+<p>After too many wrong passwords or codes, we locked <strong><%= @resource.email %></strong> to keep it safe.</p>
+<%= email_button "Unlock my account", unlock_url(@resource, unlock_token: @token) %>
+<p class="email-muted">If those attempts weren't you, change your password once you're back in.</p>

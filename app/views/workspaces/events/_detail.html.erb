@@ -1,0 +1,165 @@
+<%# One received webhook in full. Locals: event, deliveries (default true: show where it was forwarded,
+    for members only), actions (default true: send-again buttons, for members only),
+    resend_to (default the endpoint's URL: where Copy as cURL/fetch send it).
+    Both defaults need WorkspaceScoped's helpers, so pages without a workspace (bins)
+    pass deliveries: false, actions: false. %>
+<% resend_to = local_assigns.fetch(:resend_to) { @endpoint.url } %>
+<% query = event_query_params(event) %>
+<% form = event.form_fields %>
+<article class="wh-event">
+  <header class="wh-event__head">
+    <div class="wh-event__heading">
+      <h2 class="wh-event__title"><%= event_typed?(event) ? event.event_type : "Event #{event.short_id}" %></h2>
+      <p class="wh-event__id" data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= event.id %>">
+        <code title="Full event id"><%= event.id %></code>
+        <button type="button" class="wh-button wh-button--text wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy ID</button>
+      </p>
+      <p class="wh-event__meta">
+        <span class="wh-method wh-method--<%= event.http_method.downcase %>"><%= event.http_method %></span>
+        <code>/<%= event.path %><%= "?#{event.query_string}" if event.query_string.present? %></code>
+        <% if event.source %><span class="wh-tag"><%= event.source %></span><% end %>
+        <% if event.headers.key?("X-Webhookhq-Test") %><span class="wh-tag wh-tag--warning" title="Sent from WebhookHQ, signed with your secret">Test event</span><% end %>
+        <span>·</span>
+        <time datetime="<%= event.received_at.iso8601 %>"><%= l(event.received_at, format: :with_zone) %></time>
+        <span>·</span>
+        <span><%= event_size(event.body_size) %></span>
+        <span>·</span>
+        <span>from <%= event.source_ip || "unknown" %></span>
+      </p>
+    </div>
+    <div class="wh-event__actions">
+      <span data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= event_as_curl(event, resend_to) %>">
+        <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy as cURL</button>
+      </span>
+      <span data-controller="whq-clipboard" data-whq-clipboard-text-value="<%= event_as_fetch(event, resend_to) %>">
+        <button type="button" class="wh-button wh-button--small" data-action="whq-clipboard#copy" data-whq-clipboard-target="button">Copy as fetch</button>
+      </span>
+      <% if local_assigns.fetch(:actions, true) %>
+        <%= link_to "Edit and send", new_organization_workspace_endpoint_event_replay_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                          endpoint_slug: @endpoint, event_id: event.id),
+                    class: "wh-button wh-button--small", data: { turbo_frame: "_top" } %>
+      <% end %>
+      <% if local_assigns.fetch(:actions, true) && (tunnel = Tunnel.open.find_by(endpoint_id: event.endpoint_id, user: current_user)) %>
+        <%= button_to "Send to my tunnel", organization_workspace_endpoint_event_tunnel_replay_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                                  endpoint_slug: @endpoint, event_id: event.id),
+                      class: "wh-button wh-button--small wh-button--primary", title: "Send it again to #{tunnel.label}",
+                      form: { data: { turbo_frame: "_top" } } %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if local_assigns.fetch(:actions, true) %>
+    <%= render "workspaces/events/signature", event: %>
+  <% end %>
+  <% deliveries = local_assigns.fetch(:deliveries, true) ? Delivery.for_event(event).includes(:destination, :tunnel).to_a.sort_by { |delivery| delivery.edited? || delivery.tunnel_id ? [ 1, delivery.created_at ] : [ 0, delivery.destination&.created_at || delivery.created_at ] } : [] %>
+  <% if deliveries.any? %>
+    <section class="wh-deliveries" aria-label="Deliveries">
+      <% deliveries.each do |delivery| %>
+        <% label, tone, detail = delivery_status(delivery) %>
+        <details class="wh-delivery">
+          <summary class="wh-delivery__summary">
+            <span class="wh-tag <%= "wh-tag--#{tone}" if tone %>"><%= label %></span>
+            <span class="wh-delivery__name"><%= "Edited replay → " if delivery.edited? %><%= "Tunnel · " if delivery.tunnel %><%= delivery.target_label %></span>
+            <span class="wh-delivery__detail"><%= detail %></span>
+          </summary>
+          <div class="wh-delivery__body">
+            <% if delivery.edited? %>
+              <% sent = sent_request(delivery) %>
+              <div class="wh-delivery__sections">
+                <section class="wh-delivery__section wh-delivery__request" aria-labelledby="delivery-<%= delivery.id %>-request">
+                  <h3 class="wh-delivery__heading" id="delivery-<%= delivery.id %>-request">Request</h3>
+                  <p class="wh-delivery__request-line">
+                    <span class="wh-method wh-method--<%= sent.method.to_s.downcase %>"><%= sent.method %></span>
+                    <span class="wh-delivery__url"><%= sent.url %></span>
+                  </p>
+                  <% if sent.headers.any? %>
+                    <details class="wh-delivery__headers">
+                      <summary>Headers (<%= sent.headers.size %>)</summary>
+                      <table class="wh-kv"><tbody>
+                        <% sent.headers.each do |name, value| %>
+                          <tr><th scope="row"><%= name %></th><td><%= value %></td></tr>
+                        <% end %>
+                      </tbody></table>
+                    </details>
+                  <% end %>
+                  <% if sent.binary_size %>
+                    <p class="wh-empty-note">Binary content (<%= event_size(sent.binary_size) %>), not shown.</p>
+                  <% elsif sent.body.empty? %>
+                    <p class="wh-empty-note">No body.</p>
+                  <% else %>
+                    <%= render "workspaces/events/body_view", raw: sent.body, pretty: sent.pretty_body, json: sent.json?, content_type: sent.content_type, compact: true %>
+                  <% end %>
+                </section>
+                <section class="wh-delivery__section wh-delivery__response" aria-labelledby="delivery-<%= delivery.id %>-response">
+                  <h3 class="wh-delivery__heading" id="delivery-<%= delivery.id %>-response">Response</h3>
+                  <%= render "workspaces/events/delivery_response", delivery: %>
+                </section>
+              </div>
+            <% else %>
+              <%= render "workspaces/events/delivery_response", delivery: %>
+            <% end %>
+            <% if delivery.destination && !delivery.edited? && (delivery.failed? || delivery.cancelled?) %>
+              <%= button_to "Send again", retry_organization_workspace_endpoint_event_delivery_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                                  endpoint_slug: @endpoint, event_id: event.id, id: delivery.id),
+                            class: "wh-button wh-button--small", form: { data: { turbo_frame: "_top" } } %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    </section>
+  <% end %>
+
+
+  <div class="wh-event__tabs" data-controller="whq-tabs">
+    <div class="wh-subtabs" role="tablist" aria-label="Request">
+      <button type="button" role="tab" class="wh-subtabs__tab" data-whq-tabs-target="tab" data-whq-tabs-key-param="body" data-action="whq-tabs#select">Body</button>
+      <% if form %>
+        <button type="button" role="tab" class="wh-subtabs__tab" data-whq-tabs-target="tab" data-whq-tabs-key-param="form" data-action="whq-tabs#select">
+          Form <span class="wh-subtabs__count"><%= form.count %></span>
+        </button>
+      <% end %>
+      <button type="button" role="tab" class="wh-subtabs__tab" data-whq-tabs-target="tab" data-whq-tabs-key-param="headers" data-action="whq-tabs#select">
+        Headers <span class="wh-subtabs__count"><%= event.headers.size %></span>
+      </button>
+      <button type="button" role="tab" class="wh-subtabs__tab" data-whq-tabs-target="tab" data-whq-tabs-key-param="query" data-action="whq-tabs#select">
+        Query <span class="wh-subtabs__count"><%= query.size %></span>
+      </button>
+    </div>
+
+    <section role="tabpanel" data-whq-tabs-target="panel" class="wh-event__panel">
+      <% if event.body.blank? %>
+        <p class="wh-empty-note">This request had no body.</p>
+      <% elsif (raw = event.body_text) %>
+        <%= render "workspaces/events/body_view", raw:, pretty: event.pretty_body, json: event.json?, xml: event.xml_body, content_type: event.content_type %>
+      <% else %>
+        <p class="wh-empty-note">Binary content (<%= event_size(event.body_size) %>), not shown.</p>
+      <% end %>
+    </section>
+
+    <% if form %>
+      <section role="tabpanel" data-whq-tabs-target="panel" class="wh-event__panel" hidden>
+        <%= render "workspaces/events/form_fields", form: %>
+      </section>
+    <% end %>
+
+    <section role="tabpanel" data-whq-tabs-target="panel" class="wh-event__panel" hidden>
+      <table class="wh-kv"><tbody>
+        <% event.headers.sort.each do |name, value| %>
+          <tr><th scope="row"><%= name %></th><td><%= value %></td></tr>
+        <% end %>
+      </tbody></table>
+    </section>
+
+    <section role="tabpanel" data-whq-tabs-target="panel" class="wh-event__panel" hidden>
+      <% if query.any? %>
+        <table class="wh-kv"><tbody>
+          <% query.each do |name, value| %>
+            <tr><th scope="row"><%= name %></th><td><%= Array(value).join(", ") %></td></tr>
+          <% end %>
+        </tbody></table>
+      <% else %>
+        <p class="wh-empty-note">No query parameters.</p>
+      <% end %>
+    </section>
+  </div>
+</article>

@@ -1,0 +1,7 @@
+<%# Notices from the flash as toasts at the top centre, just under the top bar: rendered inside
+    the sticky header, so they stay in sight while the page scrolls. %>
+<div class="wh-toasts">
+  <% flash_toasts.each do |kind, message| %>
+    <%= render "shared/message", placement: "toast", kind:, message: %>
+  <% end %>
+</div>

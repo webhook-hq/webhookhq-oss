@@ -1,0 +1,605 @@
+/* Endpoint page: received events on the left, the selected one in full on the right. */
+/* Title with the endpoint's URL beside it, so the events start higher. */
+.wh-page-header--compact {
+  align-items: center;
+  margin-bottom: var(--wh-margin);
+}
+
+/* An instant bin's token, shown once above its events right after it's made. */
+.wh-bin-token {
+  display: grid;
+  gap: var(--wh-margin-sm);
+  margin-bottom: var(--wh-margin);
+
+  .wh-panel__title {
+    margin-bottom: var(--wh-margin-xxs);
+  }
+}
+
+.wh-endpoint-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wh-margin-xs) var(--wh-margin);
+  min-width: 0;
+}
+
+.wh-url {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--wh-margin-xs);
+  padding: var(--wh-padding-xxs) var(--wh-padding-xxs) var(--wh-padding-xxs) var(--wh-padding-sm);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-bg-container);
+
+  code {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    background: none;
+    font-family: var(--wh-font-family-code);
+    font-size: var(--wh-font-size-sm);
+  }
+}
+
+.wh-events {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--wh-margin);
+
+  @media (max-width: 62rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wh-events__list {
+  display: grid;
+  gap: var(--wh-margin-xs);
+  position: sticky;
+  top: calc(6rem + var(--wh-margin)); /* below the sticky header */
+  max-height: calc(100vh - 6rem - var(--wh-margin) * 2);
+  overflow-y: auto;
+
+  ol {
+    overflow: hidden;
+    border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+    border-radius: var(--wh-border-radius-lg);
+    background: var(--wh-color-bg-container);
+  }
+
+  li + li {
+    border-top: var(--wh-line-width) solid var(--wh-color-split);
+  }
+}
+
+/* Filter menus under the search box: two per row, one per row on phones. */
+.wh-events__filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wh-margin-xs);
+  margin-top: var(--wh-margin-xs);
+
+  & .ant-select { width: 100%; }
+}
+
+.wh-events__note {
+  padding-inline: var(--wh-padding-xxs);
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-events__header .wh-events__count {
+  margin-left: auto;
+}
+
+.wh-events__header .wh-switcher-mount {
+  margin-left: var(--wh-margin-xxs);
+}
+
+.wh-events__clear {
+  color: var(--wh-color-link);
+}
+
+.wh-events__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--wh-padding-xxs);
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* "Live" with a pulsing dot: the list updates by itself. */
+.wh-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wh-margin-xxs);
+  color: var(--wh-color-success-text);
+  font-weight: var(--wh-font-weight-strong);
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--wh-color-success);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      animation: wh-pulse 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes wh-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* One event: what it is and when on the first line, method, path, size and sender below. */
+.wh-event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--wh-margin-xs);
+  padding: var(--wh-padding-xs) var(--wh-padding-sm);
+  border-left: 3px solid transparent;
+  color: var(--wh-color-text);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--wh-color-fill-quaternary);
+  }
+
+  &[aria-current="true"] {
+    border-left-color: var(--wh-color-primary);
+    background: var(--wh-color-fill-quaternary);
+  }
+}
+
+.wh-event-row__title {
+  overflow: hidden;
+  color: var(--wh-color-text-heading);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+  font-weight: var(--wh-font-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wh-event-row__time {
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+  white-space: nowrap;
+}
+
+.wh-event-row__meta {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wh-event-row__method {
+  font-family: var(--wh-font-family-code);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+.wh-method {
+  min-width: 3.5rem;
+  padding: 0 var(--wh-padding-xxs);
+  border-radius: var(--wh-border-radius-sm);
+  background: var(--wh-color-fill-tertiary);
+  color: var(--wh-color-text-secondary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+  font-weight: var(--wh-font-weight-strong);
+  text-align: center;
+}
+
+.wh-method--post { background: var(--wh-color-primary-bg); color: var(--wh-color-primary-text); }
+.wh-method--get { background: var(--wh-color-info-bg); color: var(--wh-color-info-text); }
+.wh-method--delete { background: var(--wh-color-error-bg); color: var(--wh-color-error-text); }
+.wh-method--put,
+.wh-method--patch { background: var(--wh-color-warning-bg); color: var(--wh-color-warning-text); }
+
+.wh-events__detail {
+  display: block;
+  min-width: 0;
+}
+
+.wh-event {
+  display: grid;
+  gap: var(--wh-margin);
+  padding: var(--wh-padding-lg);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius-lg);
+  background: var(--wh-color-bg-container);
+}
+
+.wh-event__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wh-margin-sm);
+}
+
+.wh-event__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-event__heading {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+  min-width: 0;
+}
+
+.wh-event__title {
+  overflow-wrap: anywhere;
+  color: var(--wh-color-text-heading);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-heading4);
+  line-height: var(--wh-line-height-heading4);
+}
+
+.wh-event__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wh-margin-xxs) var(--wh-margin-xs);
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+
+  code {
+    font-family: var(--wh-font-family-code);
+    overflow-wrap: anywhere;
+  }
+}
+
+.wh-event__tabs {
+  display: grid;
+  gap: var(--wh-margin-sm);
+}
+
+/* Tabs inside a panel (Body, Headers, Query). */
+.wh-subtabs {
+  display: flex;
+  gap: var(--wh-margin-xs);
+  margin-bottom: var(--wh-margin-lg);
+  overflow-x: auto;
+  border-bottom: var(--wh-line-width) solid var(--wh-color-split);
+  scrollbar-width: none;
+}
+
+.wh-subtabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wh-margin-xxs);
+  margin-bottom: calc(var(--wh-line-width) * -1);
+  padding: var(--wh-padding-xxs) var(--wh-padding-xs);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--wh-color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--wh-color-text);
+  }
+
+  &[aria-selected="true"] {
+    border-bottom-color: var(--wh-color-primary);
+    color: var(--wh-color-text-heading);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+  }
+}
+
+.wh-subtabs__count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--wh-color-fill-tertiary);
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-event__panel {
+  min-width: 0;
+
+  /* No room for a name column on a phone (headers, query, form fields): stack the name over
+     its value. */
+  @media (width < 40rem) {
+    .wh-kv tr { display: block; border-bottom: var(--wh-line-width) solid var(--wh-color-split); }
+    .wh-kv th,
+    .wh-kv td { display: block; width: auto; border-bottom: 0; }
+    .wh-kv td { padding-top: 0; }
+  }
+}
+
+.wh-empty-note {
+  padding: var(--wh-padding) 0;
+  color: var(--wh-color-text-tertiary);
+}
+
+.wh-body {
+  display: grid;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-body__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-body__type {
+  margin-right: auto;
+  color: var(--wh-color-text-tertiary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* Two or three options in one control, e.g. Pretty | Raw. */
+.wh-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-fill-tertiary);
+
+  button {
+    padding: 0 var(--wh-padding-xs);
+    border: 0;
+    border-radius: var(--wh-border-radius-sm);
+    background: transparent;
+    color: var(--wh-color-text-secondary);
+    font: inherit;
+    font-size: var(--wh-font-size-sm);
+    line-height: 1.8;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      background: var(--wh-color-bg-container);
+      color: var(--wh-color-text);
+      box-shadow: var(--wh-box-shadow-tertiary);
+    }
+  }
+}
+
+/* Links as options, each its own URL (the test event's provider). */
+.wh-segmented a {
+  padding: 2px var(--wh-padding-sm);
+  border-radius: var(--wh-border-radius-sm);
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+  text-decoration: none;
+
+  &[aria-pressed="true"] {
+    background: var(--wh-color-bg-container);
+    box-shadow: var(--wh-box-shadow-tertiary);
+    color: var(--wh-color-text);
+  }
+}
+
+.wh-code--body {
+  max-height: 36rem;
+  overflow: auto;
+  line-height: 1.6;
+}
+
+/* JSON highlighting (EventsHelper#highlight_json). */
+.wh-json-key { color: color-mix(in srgb, var(--wh-color-primary) 75%, var(--wh-color-text)); }
+.wh-json-string { color: var(--wh-color-warning-text); }
+.wh-json-number { color: color-mix(in srgb, var(--wh-color-info) 55%, var(--wh-color-text)); }
+.wh-json-literal { color: var(--wh-color-error-text); }
+
+/* XML highlighting (EventsHelper#pretty_xml, whq_body_tree_controller.js). */
+/* Markup is muted so the text it carries stands out. */
+.wh-xml-tag { color: var(--wh-color-text-secondary); }
+.wh-xml-attr { color: color-mix(in srgb, var(--wh-color-info) 55%, var(--wh-color-text)); }
+.wh-xml-value { color: var(--wh-color-warning-text); }
+.wh-xml-cdata { color: var(--wh-color-text); }
+.wh-xml-comment { color: var(--wh-color-text-tertiary); }
+
+/* Why a body is shown as sent rather than formatted (XML that's invalid, too large or has a DTD). */
+.wh-body__note {
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* Name/value tables: headers and query parameters. */
+.wh-kv {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+
+  th,
+  td {
+    padding: var(--wh-padding-xxs) var(--wh-padding-xs);
+    border-bottom: var(--wh-line-width) solid var(--wh-color-split);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 14rem;
+    color: var(--wh-color-text-secondary);
+    font-weight: normal;
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Short ids, like short commit hashes: as the title when an event has no type, else beside it. */
+.wh-event-row__title--id {
+  font-weight: normal;
+}
+
+.wh-event-row__id {
+  padding: 0;
+  background: none;
+  color: var(--wh-color-text-tertiary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-event-row .wh-event-row__meta {
+  grid-column: 1;
+}
+
+.wh-event__id {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-margin-xxs);
+
+  code {
+    padding: 0;
+    background: none;
+    color: var(--wh-color-text-tertiary);
+    font-family: var(--wh-font-family-code);
+    font-size: var(--wh-font-size-sm);
+  }
+}
+
+.wh-url--locked {
+  justify-self: start;
+  background: var(--wh-color-fill-quaternary);
+}
+
+.wh-events__frame {
+  display: grid;
+  gap: var(--wh-margin-xs);
+
+  ol {
+    overflow: hidden;
+    border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+    border-radius: var(--wh-border-radius-lg);
+    background: var(--wh-color-bg-container);
+  }
+
+  li + li {
+    border-top: var(--wh-line-width) solid var(--wh-color-split);
+  }
+}
+
+.wh-events__retention {
+  padding-inline: var(--wh-padding-xxs);
+  color: var(--wh-color-text-quaternary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* An instant bin's capture and viewer URLs, labelled, one per row. */
+.wh-bin-urls {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wh-margin-xs) var(--wh-margin-sm);
+  max-width: 48rem;
+  margin: 0;
+
+  dt {
+    color: var(--wh-color-text-secondary);
+    font-size: var(--wh-font-size-sm);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 36rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    dd {
+      margin-bottom: var(--wh-margin-xs);
+    }
+  }
+}
+
+.wh-bin-urls__note {
+  max-width: 48rem;
+  margin-block: var(--wh-margin-xs) var(--wh-margin-lg);
+}
+
+/* Values in name/value tables keep the line breaks they were sent with (form fields). */
+.wh-kv__value {
+  white-space: pre-wrap;
+}
+
+.wh-kv__note {
+  color: var(--wh-color-text-tertiary);
+}
+
+/* A JSON or XML body as a collapsible tree (whq_body_tree_controller.js), beside Pretty and Raw. */
+.wh-body-tree {
+  max-height: 36rem;
+  margin: var(--wh-margin-xxs) 0 0;
+  padding: var(--wh-padding-sm) var(--wh-padding);
+  overflow: auto;
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-fill-tertiary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+  line-height: 1.6;
+
+  .wh-empty-note {
+    padding: 0;
+    font-family: var(--wh-font-family);
+  }
+}
+
+.wh-body-tree__row,
+.wh-body-tree__summary {
+  overflow-wrap: anywhere;
+}
+
+/* Rows line up with the summaries' text, past their disclosure triangle. */
+.wh-body-tree__row {
+  padding-left: 1.1em;
+}
+
+.wh-body-tree__summary {
+  border-radius: var(--wh-border-radius-sm);
+  cursor: pointer;
+
+  &::marker {
+    color: var(--wh-color-text-tertiary);
+  }
+
+  &:hover {
+    background: var(--wh-color-fill-secondary);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+  }
+}
+
+.wh-body-tree__children {
+  margin-left: 0.35em;
+  padding-left: 1em;
+  border-left: var(--wh-line-width) solid var(--wh-color-split);
+}
+
+.wh-body-tree__count,
+.wh-body-tree__index {
+  color: var(--wh-color-text-tertiary);
+}
+
+.wh-body-tree__more {
+  margin: var(--wh-margin-xxs) 0 0 1.1em;
+}

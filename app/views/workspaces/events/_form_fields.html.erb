@@ -1,0 +1,25 @@
+<%# A form body's fields (FormFields): names as sent, in order, repeats kept. Uploads and parts
+    that aren't text show their file name and size instead of a value. Local: form. %>
+<% if form.fields.empty? %>
+  <p class="wh-empty-note">No form fields could be read from this body. The Raw view on the Body tab shows it as sent.</p>
+<% else %>
+  <table class="wh-kv"><tbody>
+    <% form.fields.each do |field| %>
+      <tr>
+        <th scope="row"><%= field.name %></th>
+        <% if field.file? %>
+          <td><span class="wh-kv__note">File</span> <%= field.filename.presence || "(no name)" %> <span class="wh-kv__note">· <%= event_size(field.size) %></span></td>
+        <% elsif field.value.nil? %>
+          <td><span class="wh-kv__note">Binary · <%= event_size(field.size) %></span></td>
+        <% elsif field.value.empty? %>
+          <td><span class="wh-kv__note">(empty)</span></td>
+        <% else %>
+          <td class="wh-kv__value"><%= field.value %></td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody></table>
+  <% if form.truncated? %>
+    <p class="wh-empty-note">Showing the first <%= number_with_delimiter(form.fields.size) %> of <%= number_with_delimiter(form.count) %> fields. The Raw view on the Body tab has them all.</p>
+  <% end %>
+<% end %>

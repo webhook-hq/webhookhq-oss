@@ -1,0 +1,31 @@
+<%# The signature debugger for one event (Signatures). Locals: event. %>
+<% if @endpoint.checks_signatures? %>
+  <% result = Signatures.verify(@endpoint.signature_scheme, @endpoint.signing_secret, event.headers, event.body, event.received_at,
+                               sent_to: event.request_target) %>
+  <% tone = { valid: "success", invalid: "error", expired: "warning", missing: nil }[result.status] %>
+  <details class="wh-delivery wh-signature" <%= "open" if result.status != :valid %>>
+    <summary class="wh-delivery__summary">
+      <span class="wh-tag <%= "wh-tag--#{tone}" if tone %>"><%= result.title %></span>
+      <span class="wh-delivery__name"><%= Signatures.scheme(@endpoint.signature_scheme).name %> signature</span>
+    </summary>
+    <div class="wh-delivery__body">
+      <p><%= result.explanation %></p>
+      <% if result.details.any? %>
+        <table class="wh-kv"><tbody>
+          <tr><th scope="row">Header</th><td><code><%= result.details[:header] %></code></td></tr>
+          <tr><th scope="row">What's signed</th><td><%= result.details[:signs] %></td></tr>
+          <tr><th scope="row">Received</th><td><code><%= result.details[:received] %></code></td></tr>
+          <tr><th scope="row">Expected with your secret</th><td><code><%= result.details[:expected] %></code></td></tr>
+        </tbody></table>
+        <p class="wh-field__hint">Compare "Expected" with what your code computes: if they differ, it's signing different bytes (often a parsed and re-encoded body) or using another secret.</p>
+      <% end %>
+    </div>
+  </details>
+<% elsif (detected = Signatures.detect(event.headers)) %>
+  <p class="wh-signature-hint">
+    Signed by <%= Signatures.scheme(detected).name %>.
+    <%= link_to "Add the signing secret", edit_organization_workspace_endpoint_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                  slug: @endpoint, anchor: "signatures"), data: { turbo_frame: "_top" } %>
+    to check it.
+  </p>
+<% end %>

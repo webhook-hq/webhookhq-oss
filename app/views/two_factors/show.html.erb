@@ -1,0 +1,35 @@
+<% content_for :title, "Two-factor authentication" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to "Account settings", edit_user_registration_url %></p>
+    <h1 class="wh-page-header__title">Two-factor authentication</h1>
+    <p class="wh-page-header__lead">
+      On since <%= l(current_user.otp_enabled_at.to_date, format: :long) %>. <%= pluralize(current_user.recovery_codes_left, "recovery code") %> left.
+    </p>
+  </div>
+</header>
+
+<div class="wh-stack wh-stack--narrow">
+  <section class="wh-panel">
+    <h2 class="wh-panel__title">New recovery codes</h2>
+    <p class="wh-field__hint">Replaces your recovery codes; the old ones stop working.</p>
+    <%= form_with url: recovery_codes_two_factor_url, class: "wh-form wh-form--spaced", data: { turbo: false } do |f| %>
+      <%= render "two_factors/confirm_fields", f:, prefix: "codes" %>
+      <div class="wh-form__actions">
+        <button type="submit" class="wh-button wh-button--primary">Get new recovery codes</button>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="wh-panel wh-panel--danger">
+    <h2 class="wh-panel__title">Turn off two-factor authentication</h2>
+    <p class="wh-field__hint">Signing in will only need your password, or GitHub, Google or Microsoft.</p>
+    <%= form_with url: two_factor_url, method: :delete, class: "wh-form wh-form--spaced" do |f| %>
+      <%= render "two_factors/confirm_fields", f:, prefix: "off" %>
+      <div class="wh-form__actions">
+        <button type="submit" class="wh-button wh-button--danger wh-button--primary">Turn off</button>
+      </div>
+    <% end %>
+  </section>
+</div>

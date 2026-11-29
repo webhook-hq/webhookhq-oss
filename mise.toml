@@ -1,0 +1,12 @@
+[tools]
+ruby = "4.0.9"
+node = "24.22.1"
+
+# Local settings and secrets live in .env, loaded by the dotenv gem when Rails boots (copy
+# .env.example to .env to start).
+[env]
+# The Ruby process runs in UTC too, like production, so local-time APIs (Time.now, Date#to_time)
+# behave the same on every machine.
+TZ = "UTC"
+# Postgres client tools (pg_dump, psql) from Homebrew's keg-only libpq, for db/structure.sql.
+_.path = ["/opt/homebrew/opt/libpq/bin"]

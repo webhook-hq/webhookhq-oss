@@ -1,0 +1,20 @@
+<%= form_with model: workspace, url: url, method:, class: "wh-form" do |f| %>
+  <%= render "shared/form_errors", record: workspace %>
+
+  <div class="wh-field">
+    <%= f.label :name, class: "wh-field__label" %>
+    <%= f.text_field :name, autofocus: true, required: true, maxlength: 60, placeholder: "Production" %>
+  </div>
+
+  <% if workspace.persisted? %>
+    <div class="wh-field">
+      <%= f.label :slug, "URL", class: "wh-field__label" %>
+      <%= f.text_field :slug, required: true, maxlength: 40, addonBefore: "#{Rails.configuration.x.hosts.app}/#{current_organization.slug}/" %>
+    </div>
+  <% end %>
+
+  <div class="wh-form__actions">
+    <button type="submit" class="wh-button wh-button--primary"><%= workspace.persisted? ? "Save" : "Create workspace" %></button>
+    <%= link_to "Cancel", organization_settings_workspaces_url(organization_slug: current_organization), class: "wh-button" %>
+  </div>
+<% end %>

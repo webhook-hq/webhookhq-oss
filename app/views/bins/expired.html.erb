@@ -1,0 +1,6 @@
+<% content_for :title, "Bin expired" %>
+<section class="wh-empty">
+  <h1 class="wh-empty__title">This bin has expired</h1>
+  <p class="wh-empty__text">Bins last <%= distance_of_time_in_words(Bin::LIFETIME) %>; its webhooks are being deleted. Sign up for endpoints that last.</p>
+  <%= link_to "Create a new bin", new_bin_url, class: "wh-button wh-button--primary" %>
+</section>

@@ -1,0 +1,37 @@
+<% content_for :title, "Welcome" %>
+<% invitations = Invitation.where(email: current_user.email.downcase).where(expires_at: Time.current..).includes(:organization, :invited_by) %>
+
+<section class="wh-welcome">
+  <header class="wh-welcome__header">
+    <h1 class="wh-welcome__title">Welcome, <%= current_user.first_name %></h1>
+    <p class="wh-welcome__lead">You're not in an organization yet. Organizations hold your workspaces, endpoints and team.</p>
+  </header>
+
+  <% if invitations.any? %>
+    <div class="wh-welcome__section">
+      <h2 class="wh-section-title">You've been invited</h2>
+      <ul class="wh-list" role="list">
+        <% invitations.each do |invitation| %>
+          <li class="wh-list__item">
+            <div>
+              <p class="wh-list__title"><%= invitation.organization.name %></p>
+              <p class="wh-field__hint">
+                As <%= role_with_article(invitation.role) %><% if invitation.invited_by %>, invited by <%= invitation.invited_by.name %><% end %>
+              </p>
+            </div>
+            <%= button_to "Join", join_invitation_url(invitation), class: "wh-button wh-button--primary wh-button--small" %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="wh-welcome__section">
+    <h2 class="wh-section-title"><%= invitations.any? ? "Or start your own" : "Start your own" %></h2>
+    <p class="wh-field__hint">It comes with a "Default" workspace, ready for your first endpoint.</p>
+    <%= link_to "Create an organization", new_organization_url,
+                class: "wh-button #{"wh-button--primary" if invitations.none?} wh-button--large wh-button--block" %>
+  </div>
+
+  <p class="wh-welcome__note">Joining a team? Ask an owner to invite <strong><%= current_user.email %></strong>. Invitations also appear here.</p>
+</section>

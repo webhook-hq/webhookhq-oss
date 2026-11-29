@@ -1,0 +1,198 @@
+<% content_for :title, "Edit #{@endpoint.name_was}" %>
+
+<header class="wh-page-header">
+  <div>
+    <p class="wh-page-header__eyebrow"><%= link_to @endpoint.name_was, endpoint_url(@endpoint) %></p>
+    <h1 class="wh-page-header__title">Endpoint settings</h1>
+  </div>
+</header>
+
+<section class="wh-panel">
+  <%= render "form", endpoint: @endpoint, url: endpoint_url(@endpoint), method: :patch %>
+</section>
+
+<% auth_url = organization_workspace_endpoint_authentication_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint) %>
+<section class="wh-panel wh-panel--spaced">
+  <h2 class="wh-panel__title">Authentication</h2>
+  <% if @endpoint.protected? %>
+    <p class="wh-field__hint">
+      <span class="wh-tag wh-tag--owner">Secret header</span>
+      Senders must include <code><%= @endpoint.auth_header_example %></code>. Requests without it get <code>401</code> and aren't stored.
+    </p>
+    <div class="wh-form__actions wh-form--spaced">
+      <%= form_with model: @endpoint, url: auth_url, method: :patch,
+                    data: { turbo: false, controller: "whq-confirm", action: "submit->whq-confirm#ask",
+                            whq_confirm_message_value: "Generate a new secret? The current one stops working straight away." } do |f| %>
+        <%= f.hidden_field :auth_header_name %>
+        <button type="submit" class="wh-button">Generate a new secret</button>
+      <% end %>
+      <%= button_to "Make it open again", auth_url, method: :delete, class: "wh-button",
+                    form: { data: { turbo_confirm: "Make #{@endpoint.name} open? Anyone with its URL will be able to send to it." } } %>
+    </div>
+  <% else %>
+    <p class="wh-field__hint">
+      Open: anyone with the URL can send to it, which is what most providers expect. If the sender can add a header, require a secret
+      so nobody else can.
+    </p>
+    <%= form_with model: @endpoint, url: auth_url, method: :patch, class: "wh-form wh-form--spaced", data: { turbo: false } do |f| %>
+      <div class="wh-form__row wh-form__row--two">
+        <div class="wh-field">
+          <%= f.label :auth_header_name, "Header", class: "wh-field__label" %>
+          <%= f.text_field :auth_header_name, value: "Authorization", maxlength: 64, autocomplete: "off", spellcheck: false %>
+        </div>
+        <div class="wh-field">
+          <%= f.label :auth_secret, "Secret", class: "wh-field__label" %>
+          <%= f.password_field :auth_secret, autocomplete: "new-password", placeholder: "Generate one" %>
+        </div>
+      </div>
+      <p class="wh-field__hint">
+        Leave the secret empty to get a strong one. Use <code>Authorization</code> for <code>Authorization: Bearer &lt;secret&gt;</code>,
+        or a header of your own like <code>X-Api-Key</code>.
+      </p>
+      <div class="wh-form__actions">
+        <button type="submit" class="wh-button wh-button--primary">Require a secret header</button>
+      </div>
+    <% end %>
+  <% end %>
+</section>
+
+<% signature_url = organization_workspace_endpoint_signature_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint) %>
+<% detected = Signatures.detect(@endpoint.events.pick(:headers)) %>
+<section class="wh-panel wh-panel--spaced" id="signatures">
+  <h2 class="wh-panel__title">Signature checks</h2>
+  <p class="wh-field__hint">
+    Add the provider's signing secret, and every event shows whether its signature is valid, and why not if it isn't.
+    <% if detected && !@endpoint.checks_signatures? %>The latest webhook looks signed by <strong><%= Signatures.scheme(detected).name %></strong>.<% end %>
+  </p>
+  <%= form_with model: @endpoint, url: signature_url, method: :patch, class: "wh-form wh-form--spaced", data: { turbo: false } do |f| %>
+    <div class="wh-form__row wh-form__row--two">
+      <div class="wh-field">
+        <%= f.label :signature_scheme, "Provider", class: "wh-field__label" %>
+        <%= f.select :signature_scheme, Signatures::SCHEMES.values.map { |scheme| [ scheme.name, scheme.key ] },
+                     { selected: @endpoint.signature_scheme || detected || "stripe" } %>
+      </div>
+      <div class="wh-field">
+        <%= f.label :signing_secret, "Signing secret", class: "wh-field__label" %>
+        <%= f.password_field :signing_secret, autocomplete: "new-password", maxlength: 500,
+                                              placeholder: @endpoint.masked_signing_secret || "whsec_…" %>
+      </div>
+    </div>
+    <p class="wh-field__hint">Stored encrypted.<% if @endpoint.checks_signatures? %> Leave it empty to keep <code><%= @endpoint.masked_signing_secret %></code>.<% end %></p>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--primary"><%= @endpoint.checks_signatures? ? "Save" : "Check signatures" %></button>
+      <% if @endpoint.checks_signatures? %>
+        <button type="submit" class="wh-button" form="remove-signing-secret">Remove secret</button>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with url: signature_url, method: :delete, id: "remove-signing-secret", data: { turbo_confirm: "Remove the signing secret? Events stop showing signature checks." } do %><% end %>
+</section>
+
+<% response_url = organization_workspace_endpoint_response_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint) %>
+<section class="wh-panel wh-panel--spaced" id="response">
+  <h2 class="wh-panel__title">Response</h2>
+  <p class="wh-field__hint">
+    What senders get back, after the webhook is stored. By default that's <code>200</code> with an empty body. Verification checks from
+    Slack, Microsoft Graph, Meta, Strava, Dropbox and Okta are answered automatically.
+  </p>
+  <%= form_with model: @endpoint, url: response_url, method: :patch, class: "wh-form wh-form--spaced", data: { turbo: false } do |f| %>
+    <div class="wh-form__row wh-form__row--two">
+      <div class="wh-field">
+        <%= f.label :response_status, "Status code", class: "wh-field__label" %>
+        <%= f.number_field :response_status, placeholder: "200", min: 200, max: 599, step: 1 %>
+      </div>
+      <div class="wh-field">
+        <%= f.label :response_delay_ms, "Delay (ms)", class: "wh-field__label" %>
+        <%= f.number_field :response_delay_ms, value: (@endpoint.response_delay_ms if @endpoint.response_delay_ms.positive?), placeholder: "0",
+                                               min: 0, max: EndpointResponse::MAX_DELAY_MS, step: 100 %>
+      </div>
+    </div>
+    <%= render "shared/header_rows", f:, name: "endpoint[response_header_pairs]", pairs: @endpoint.response_header_pairs, legend: "Headers",
+                                     value_placeholder: "text/xml" %>
+    <div class="wh-field">
+      <%= f.label :response_body, "Body", class: "wh-field__label" %>
+      <%= f.text_area :response_body, rows: 4, autoSize: { minRows: 3, maxRows: 14 }, spellcheck: false, maxlength: EndpointResponse::MAX_BODY,
+                                      placeholder: "<Response><Message>Thanks!</Message></Response>" %>
+      <p class="wh-field__hint">
+        Up to 16 KB, sent as it is. Set <code>Content-Type</code> in the headers (plain text otherwise). Delays are at most 5 seconds and
+        best effort: at most <%= EndpointResponse::MAX_ENDPOINT_DELAYS %> wait at once per endpoint and <%= EndpointResponse::MAX_ORGANIZATION_DELAYS %>
+        per organization, none while WebhookHQ is busy, and other webhooks are answered straight away.
+      </p>
+    </div>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--primary">Save response</button>
+      <% if @endpoint.custom_response? %>
+        <button type="submit" class="wh-button" form="reset-response">Reset to default</button>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with url: response_url, method: :delete, id: "reset-response", data: { turbo_confirm: "Go back to answering 200 with an empty body?" } do %><% end %>
+</section>
+
+<% destinations = @endpoint.destinations.to_a %>
+<% destinations_url = organization_workspace_endpoint_destinations_url(organization_slug: current_organization, workspace_slug: current_workspace, endpoint_slug: @endpoint) %>
+<section class="wh-panel wh-panel--spaced" id="destinations">
+  <h2 class="wh-panel__title">Forwarding</h2>
+  <p class="wh-field__hint">
+    Every webhook this endpoint receives is also sent to these URLs, with the same method, headers and body. Anything after the endpoint
+    URL is added to the destination URL. Failures are tried again after 30 seconds, 5 minutes and 30 minutes.
+  </p>
+
+  <% if destinations.any? %>
+    <ul class="wh-list wh-list--flush wh-form--spaced" role="list" aria-label="Destinations">
+      <% destinations.each do |destination| %>
+        <li class="wh-list__item">
+          <div>
+            <p class="wh-list__title wh-destination__title">
+              <%= destination.label %>
+              <% if destination.paused? %>
+                <span class="wh-tag wh-tag--warning">Paused</span>
+              <% elsif destination.consecutive_failures.positive? %>
+                <span class="wh-tag wh-tag--error" title="Failing since <%= l(destination.failing_since, format: :with_zone) %>">Failing</span>
+              <% end %>
+            </p>
+            <p class="wh-list__meta wh-destination__url"><%= masked_destination_url(destination) %></p>
+            <% if destination.headers.any? %>
+              <p class="wh-list__meta">Adds <%= destination.headers.keys.map { |name| tag.code(name) }.to_sentence.html_safe %></p>
+            <% end %>
+            <% if destination.paused? %>
+              <p class="wh-field__hint">
+                Paused <%= time_ago_in_words(destination.paused_at) %> ago after failing for an hour. New webhooks wait, untried, until you resume it.
+              </p>
+            <% end %>
+          </div>
+          <div class="wh-list__actions">
+            <%= link_to "Edit", edit_organization_workspace_endpoint_destination_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                     endpoint_slug: @endpoint, id: destination),
+                        class: "wh-button wh-button--small" %>
+            <% if destination.paused? %>
+              <%= button_to "Resume", resume_organization_workspace_endpoint_destination_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                            endpoint_slug: @endpoint, id: destination),
+                            class: "wh-button wh-button--small wh-button--primary" %>
+            <% end %>
+            <%= button_to "Remove", organization_workspace_endpoint_destination_url(organization_slug: current_organization, workspace_slug: current_workspace,
+                                                                                    endpoint_slug: @endpoint, id: destination),
+                          method: :delete, class: "wh-button wh-button--small wh-button--danger",
+                          form: { data: { turbo_confirm: "Stop forwarding to #{destination.label}? Webhooks waiting to be sent to it are cancelled." } } %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: Destination.new, url: destinations_url, class: "wh-form wh-form--spaced" do |f| %>
+    <%= render "workspaces/destinations/fields", f: %>
+    <div class="wh-form__actions">
+      <button type="submit" class="wh-button wh-button--primary"><%= destinations.any? ? "Add destination" : "Start forwarding" %></button>
+    </div>
+  <% end %>
+</section>
+
+<section class="wh-panel wh-panel--danger wh-danger-row">
+  <div>
+    <h2 class="wh-panel__title">Delete endpoint</h2>
+    <p class="wh-danger-row__text">Deletes its events and stops its forwarding, and its URL stops accepting webhooks.</p>
+  </div>
+  <%= button_to "Delete endpoint…", endpoint_url(@endpoint), method: :delete, class: "wh-button wh-button--danger",
+                form: { data: { turbo_confirm: "Delete #{@endpoint.name}? Its events are deleted and #{@endpoint.url} stops accepting webhooks." } } %>
+</section>

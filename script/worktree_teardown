@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Drops a worktree's own development and test databases (see script/worktree_setup). Run it in
+# the worktree before `git worktree remove`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+suffix=$(sed -n 's/^WHQ_DATABASE_SUFFIX=//p' .env 2>/dev/null | tail -1)
+if [ -z "$suffix" ]; then
+  echo "No WHQ_DATABASE_SUFFIX in .env: refusing to drop the main checkout's databases." >&2
+  exit 1
+fi
+
+bin/rails db:drop # in development this drops the test databases too
+echo "== Dropped the *$suffix databases"

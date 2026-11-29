@@ -1,0 +1,20 @@
+<% content_for :title, "Two-factor authentication" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Enter your code</h1>
+  <p class="wh-auth__lead">Open your authenticator app and enter the 6-digit code for WebhookHQ.</p>
+</header>
+
+<%= form_with scope: :two_factor, url: two_factor_challenge_url, class: "wh-form" do |f| %>
+  <div class="wh-field">
+    <%= f.label :code, "Code", class: "wh-field__label" %>
+    <%= f.text_field :code, autofocus: true, autocomplete: "one-time-code", required: true, maxlength: 20, spellcheck: false %>
+    <p class="wh-field__hint">Lost your device? Enter one of your recovery codes instead.</p>
+  </div>
+
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Verify</button>
+<% end %>
+
+<ul class="wh-auth__links" role="list">
+  <li><%= link_to "Use a different account", new_user_session_url %></li>
+</ul>

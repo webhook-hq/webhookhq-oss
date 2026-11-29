@@ -1,0 +1,26 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+plugins:
+  - rubocop-rspec
+  - rubocop-rspec_rails
+
+AllCops:
+  NewCops: enable
+  Exclude:
+    - "bin/**/*"
+    - "db/schema.rb"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - "node_modules/**/*"
+
+# System specs walk through a flow (visit, fill in, choose, submit, check), with a checkpoint at
+# each step so a failure shows where the flow broke. That takes more lines and expectations than
+# other specs.
+RSpec/ExampleLength:
+  Exclude:
+    - "spec/system/**/*"
+
+RSpec/MultipleExpectations:
+  Exclude:
+    - "spec/system/**/*"

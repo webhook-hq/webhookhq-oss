@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Benchmarks webhook ingest in production mode against a throwaway local database
+# (webhookhq_bench, recreated each run), with event processors and job workers running
+# alongside as they would in production.
+#
+#   script/benchmark/run                     # 500/s, then a 2,000/s burst, 60s each
+#   RATE=1000 DURATION=30 script/benchmark/run
+#   BENCH_PATH=/bench/unknown script/benchmark/run   # a URL with no endpoint (404s)
+#
+# Needs `docker compose up -d postgres valkey`. Numbers from a laptop are only a guide for server sizing.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+export RAILS_ENV=production RAILS_LOG_LEVEL=${RAILS_LOG_LEVEL:-warn} PORT=${PORT:-3100}
+export WHQ_APP_DATABASE='{"host": "localhost", "port": 5432, "username": "postgres", "password": "postgres", "dbname": "webhookhq_bench"}'
+export WHQ_AUDIT_DATABASE='{"host": "localhost", "port": 5432, "username": "postgres", "password": "postgres", "dbname": "webhookhq_audit_bench"}'
+export WHQ_DATABASE_SSLMODE=disable WHQ_DOMAIN=webhookhq.test WHQ_SSL=false
+export WHQ_REDIS_URL=redis://localhost:6379/9 SECRET_KEY_BASE_DUMMY=1
+export RAILS_MAX_THREADS=${RAILS_MAX_THREADS:-5} WEB_CONCURRENCY=${WEB_CONCURRENCY:-4} WHQ_JOB_CONCURRENCY=${WHQ_JOB_CONCURRENCY:-1}
+processors=${EVENT_PROCESSORS:-2}
+
+DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:drop db:create db:schema:load >/dev/null
+bin/rails runner script/benchmark/seed.rb
+
+log=tmp/benchmark
+mkdir -p "$log"
+pids=()
+bundle exec puma -C config/puma.rb -p "$PORT" >"$log/web.log" 2>&1 & pids+=($!)
+bin/jobs >"$log/jobs.log" 2>&1 & pids+=($!)
+for i in $(seq "$processors"); do bin/events >"$log/events-$i.log" 2>&1 & pids+=($!); done
+trap 'kill "${pids[@]}" 2>/dev/null; wait 2>/dev/null' EXIT
+
+until curl -sf -o /dev/null "http://127.0.0.1:$PORT/up" -H "Host: in.webhookhq.test"; do sleep 0.5; done
+echo "web: $WEB_CONCURRENCY processes x $RAILS_MAX_THREADS threads, event processors: $processors, job workers: $WHQ_JOB_CONCURRENCY"
+
+URL="http://127.0.0.1:$PORT${BENCH_PATH:-/bench/github}" HOST=in.webhookhq.test RATE=${RATE:-500,2000} DURATION=${DURATION:-60} \
+  node script/benchmark/ingest.mjs
+
+psql_bench() { PGPASSWORD=postgres psql -h localhost -U postgres -d webhookhq_bench -tAc "$1"; }
+start=$SECONDS
+while [ "$(psql_bench "SELECT count(*) FROM events WHERE processed_at IS NULL")" != 0 ]; do sleep 1; done
+echo "processing caught up $((SECONDS - start))s after the load stopped"
+psql_bench "SELECT 'events stored: ' || count(*) FROM events"

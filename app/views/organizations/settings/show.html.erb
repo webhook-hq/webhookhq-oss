@@ -1,0 +1,76 @@
+<% content_for :title, "Settings · #{@organization.name_was || @organization.name}" %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Settings</h1>
+  </div>
+</header>
+
+<div class="wh-settings">
+  <section class="wh-settings__section" aria-labelledby="general-title">
+    <div class="wh-settings__intro">
+      <h2 id="general-title">General</h2>
+      <p>The organization's name, its address in the app and the time zone members see times in.</p>
+    </div>
+    <div class="wh-panel">
+      <%= form_with model: @organization, url: organization_settings_url(organization_slug: @organization.slug_was || @organization.slug), method: :patch, class: "wh-form" do |f| %>
+        <%= render "shared/form_errors", record: @organization %>
+
+        <div class="wh-field">
+          <%= f.label :name, "Organization name", class: "wh-field__label" %>
+          <%= f.text_field :name, required: true, maxlength: 100, disabled: !current_membership.manager? %>
+        </div>
+
+        <div class="wh-field">
+          <%= f.label :slug, "URL", class: "wh-field__label" %>
+          <% if @organization.slug_locked? %>
+            <div class="wh-url wh-url--locked">
+              <code><%= Rails.configuration.x.hosts.app %>/<%= @organization.slug_was %></code>
+            </div>
+            <p class="wh-field__hint">
+              Locked: it's part of your endpoint URLs (<code><%= Rails.configuration.x.ingest_url.sub(%r{\Ahttps?://}, "") %>/<%= @organization.slug_was %>/…</code>),
+              so changing it would break the senders that use them.
+            </p>
+          <% else %>
+            <%= f.text_field :slug, required: true, maxlength: 40, addonBefore: "#{Rails.configuration.x.hosts.app}/", disabled: !current_membership.manager? %>
+            <p class="wh-field__hint">
+              Lowercase letters, numbers and dashes. It's also the start of your endpoint URLs, so it can't change once you've created an endpoint.
+            </p>
+          <% end %>
+        </div>
+
+        <div class="wh-field">
+          <%= f.label :time_zone, class: "wh-field__label" %>
+          <%= f.select :time_zone, TimeZones.options(include: @organization.time_zone_was), {}, showSearch: true, optionFilterProp: "label",
+                       disabled: !current_membership.manager? %>
+          <p class="wh-field__hint">How times are shown to members. Each person can choose their own in account settings.</p>
+        </div>
+
+        <dl class="wh-facts">
+          <div><dt>Workspaces</dt><dd><%= @organization.workspaces.count %></dd></div>
+          <div><dt>Your role</dt><dd><%= current_membership.role.capitalize %></dd></div>
+        </dl>
+
+        <% if current_membership.manager? %>
+          <div class="wh-form__actions">
+            <button type="submit" class="wh-button wh-button--primary">Save changes</button>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <% if current_membership.owner? %>
+    <section class="wh-settings__section" aria-labelledby="delete-title">
+      <div class="wh-settings__intro">
+        <h2 id="delete-title">Delete organization</h2>
+        <p>Can't be undone. Shows exactly what is deleted first.</p>
+      </div>
+      <div class="wh-panel wh-panel--danger wh-danger-row">
+        <p class="wh-danger-row__text">Permanently deletes the organization and everything in it, for every member.</p>
+        <%= link_to "Delete organization…", organization_delete_url(organization_slug: @organization.slug_was || @organization.slug),
+                    class: "wh-button wh-button--danger" %>
+      </div>
+    </section>
+  <% end %>
+</div>

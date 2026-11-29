@@ -1,0 +1,23 @@
+<% content_for :title, "Create your account" %>
+<% provider = Identity.provider_name(@pending["provider"]) %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">Create your account</h1>
+  <p class="wh-auth__lead">
+    You're creating a WebhookHQ account for <strong><%= @pending["email"] %></strong> with <%= provider %>.
+    <% if pending_invitation %>Then you'll join <%= pending_invitation.organization.name %>.<% end %>
+  </p>
+</header>
+
+<%= form_with url: social_sign_up_url, class: "wh-form", data: { turbo: false } do %>
+  <label class="wh-consent">
+    <%= check_box_tag :terms_of_service, "1", false, required: true %>
+    <span><%= consent_text(ConsentWording.sign_up_terms) %></span>
+  </label>
+
+  <button type="submit" class="wh-button wh-button--primary wh-button--large wh-button--block">Create account</button>
+<% end %>
+
+<ul class="wh-auth__links" role="list">
+  <li><%= link_to "Use a different account", sign_up_url %></li>
+</ul>

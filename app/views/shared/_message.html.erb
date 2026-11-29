@@ -1,0 +1,15 @@
+<%# One flash message (shared/_flash_alerts, shared/_toasts): an icon, the text and a dismiss button.
+    A toast fades after five seconds, waiting while it's hovered or focused; errors and warnings
+    stay. An inline one is permanent, so a live update that morphs the page keeps it; its id comes
+    from the message, never at random, so the same answer is the same page (bins_spec). Neither is
+    kept in Turbo's cache, so going back doesn't show it again. %>
+<% toast = placement == "toast" %>
+<%= tag.div class: [ "wh-message", "wh-message--#{placement}", "wh-message--#{kind}" ], role: toast ? "status" : "alert",
+            id: ("flash-#{Digest::SHA256.hexdigest("#{kind} #{message}").first(12)}" unless toast),
+            data: { turbo_permanent: !toast || nil, turbo_temporary: true, controller: "whq-message",
+                    whq_message_dismiss_after_value: toast ? 5000 : 0,
+                    action: "mouseenter->whq-message#pause mouseleave->whq-message#resume focusin->whq-message#pause focusout->whq-message#resume" } do %>
+  <span class="wh-message__icon"><%= render kind == "success" ? "shared/icons/check" : "shared/icons/exclamation" %></span>
+  <p class="wh-message__text"><%= message %></p>
+  <button type="button" class="wh-message__close" data-action="whq-message#close" aria-label="Dismiss"><%= render "shared/icons/close" %></button>
+<% end %>

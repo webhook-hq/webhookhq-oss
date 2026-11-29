@@ -1,0 +1,5 @@
+web: bin/rails server
+jobs: bin/jobs
+events: bin/events
+deliveries: bin/deliveries
+vite: bin/vite dev

@@ -1,0 +1,185 @@
+<% content_for :title, "Account settings" %>
+<% providers = (Identity.enabled_providers | resource.identities.map(&:provider)) %>
+
+<header class="wh-page-header">
+  <div>
+    <h1 class="wh-page-header__title">Account settings</h1>
+    <p class="wh-page-header__lead">Your sign-in, preferences and data. These apply in every organization you're in.</p>
+  </div>
+</header>
+
+<div class="wh-settings">
+  <section class="wh-settings__section" aria-labelledby="profile-title">
+    <div class="wh-settings__intro">
+      <h2 id="profile-title">Profile</h2>
+      <p>Your name is shown to your teammates. Your email is how you sign in and where we write to you.</p>
+    </div>
+    <div class="wh-panel">
+      <%= form_with model: resource, scope: resource_name, url: registration_url(resource_name), method: :put, class: "wh-form" do |f| %>
+        <%= render "devise/shared/error_messages", resource: %>
+        <div class="wh-form__row wh-form__row--halves">
+          <div class="wh-field">
+            <%= f.label :name, class: "wh-field__label" %>
+            <%= f.text_field :name, autocomplete: "name", required: true, maxlength: 100 %>
+          </div>
+          <% if resource.password? %>
+            <div class="wh-field">
+              <%= f.label :email, class: "wh-field__label" %>
+              <%= f.email_field :email, autocomplete: "email", required: true %>
+              <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+                <p class="wh-field__hint">Waiting for you to confirm <%= resource.unconfirmed_email %>.</p>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="wh-field">
+              <span class="wh-field__label">Email</span>
+              <p class="wh-settings__value"><%= resource.email %></p>
+            </div>
+          <% end %>
+        </div>
+        <% if resource.password? %>
+          <div class="wh-field">
+            <%= f.label :current_password, "Current password", class: "wh-field__label" %>
+            <%= f.password_field :current_password, autocomplete: "current-password" %>
+            <p class="wh-field__hint">Only needed when you change your email.</p>
+          </div>
+        <% end %>
+        <div class="wh-form__actions">
+          <button type="submit" class="wh-button wh-button--primary">Save profile</button>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="wh-settings__section" aria-labelledby="security-title">
+    <div class="wh-settings__intro">
+      <h2 id="security-title">Security</h2>
+      <p>How you sign in: your password, a second factor from an authenticator app, and the accounts you can sign in with.</p>
+    </div>
+    <div class="wh-settings__body">
+      <div class="wh-panel">
+        <h3 class="wh-panel__subtitle">Password</h3>
+        <% if resource.password? %>
+          <%= form_with model: resource, scope: resource_name, url: registration_url(resource_name), method: :put, class: "wh-form" do |f| %>
+            <%= f.hidden_field :name %>
+            <div class="wh-form__row wh-form__row--halves">
+              <div class="wh-field">
+                <%= f.label :password, "New password", class: "wh-field__label" %>
+                <%= f.password_field :password, autocomplete: "new-password", minlength: @minimum_password_length, required: true %>
+                <p class="wh-field__hint">At least <%= @minimum_password_length %> characters.</p>
+              </div>
+              <div class="wh-field">
+                <%= f.label :current_password, class: "wh-field__label", for: "user_current_password_for_password" %>
+                <%= f.password_field :current_password, autocomplete: "current-password", required: true, id: "user_current_password_for_password" %>
+              </div>
+            </div>
+            <div class="wh-form__actions">
+              <button type="submit" class="wh-button">Change password</button>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="wh-danger-row">
+            <p class="wh-field__hint">
+              You sign in with <%= resource.identities.map(&:provider_name).to_sentence %>. Set a password to sign in with your email too,
+              and to change your email address.
+            </p>
+            <%= button_to "Email me a link to set a password", password_link_url, class: "wh-button" %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="wh-panel wh-danger-row">
+        <div>
+          <h3 class="wh-panel__subtitle">Two-factor authentication</h3>
+          <p class="wh-danger-row__text">
+            <% if resource.two_factor_enabled? %>
+              <span class="wh-tag wh-tag--owner">On</span> since <%= l(resource.otp_enabled_at.to_date, format: :long) %>,
+              <%= pluralize(resource.recovery_codes_left, "recovery code") %> left.
+            <% else %>
+              Ask for a code from an authenticator app when you sign in.
+            <% end %>
+          </p>
+        </div>
+        <% if resource.two_factor_enabled? %>
+          <%= link_to "Manage", two_factor_url, class: "wh-button" %>
+        <% else %>
+          <%= link_to "Set up", new_two_factor_url, class: "wh-button wh-button--primary" %>
+        <% end %>
+      </div>
+
+      <% if providers.any? %>
+        <div class="wh-panel">
+          <h3 class="wh-panel__subtitle">Connected accounts</h3>
+          <ul class="wh-connections" role="list">
+            <% providers.each do |provider| %>
+              <% identity = resource.identities.find { |i| i.provider == provider } %>
+              <li>
+                <%= render "devise/shared/icons/#{provider}" %>
+                <div>
+                  <p class="wh-connections__name"><%= Identity.provider_name(provider) %></p>
+                  <p class="wh-field__hint"><%= identity ? identity.email || "Connected" : "Not connected" %></p>
+                </div>
+                <% if identity && resource.last_sign_in_method?(identity) %>
+                  <span class="wh-field__hint">Only sign-in method</span>
+                <% elsif identity %>
+                  <%= button_to "Disconnect", identity_url(identity), method: :delete, class: "wh-button wh-button--small",
+                                form: { data: { turbo_confirm: "Disconnect #{identity.provider_name}? You won't be able to sign in with it." } } %>
+                <% elsif Identity.enabled_providers.include?(provider) %>
+                  <%= button_to "Connect", omniauth_authorize_url(:user, provider), class: "wh-button wh-button--small", data: { turbo: false } %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="wh-settings__section" aria-labelledby="preferences-title">
+    <div class="wh-settings__intro">
+      <h2 id="preferences-title">Preferences</h2>
+      <p>How WebhookHQ looks and shows times to you. No password needed.</p>
+    </div>
+    <div class="wh-panel">
+      <div class="wh-field wh-field--inline">
+        <span class="wh-field__label" id="appearance-label">Appearance</span>
+        <%= render "shared/color_scheme" %>
+        <p class="wh-field__hint">System follows your device. Saved in this browser.</p>
+      </div>
+      <%= form_with model: resource, scope: :user, url: preferences_url, method: :patch, class: "wh-form wh-form--spaced" do |f| %>
+        <div class="wh-field">
+          <%= f.label :time_zone, class: "wh-field__label" %>
+          <%= f.select :time_zone, [ [ "Each organization's time zone", "" ] ] + TimeZones.options(include: resource.time_zone), {},
+                       showSearch: true, optionFilterProp: "label" %>
+          <p class="wh-field__hint">How times are shown to you.</p>
+        </div>
+        <div class="wh-form__actions">
+          <button type="submit" class="wh-button">Save preferences</button>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="wh-settings__section" aria-labelledby="data-title">
+    <div class="wh-settings__intro">
+      <h2 id="data-title">Your data</h2>
+      <p>Take a copy of everything we hold about you, or delete your account.</p>
+    </div>
+    <div class="wh-settings__body">
+      <div class="wh-panel wh-danger-row">
+        <div>
+          <h3 class="wh-panel__subtitle">Download your data</h3>
+          <p class="wh-danger-row__text">Everything we hold about your account, as JSON.</p>
+        </div>
+        <%= link_to "Download your data", account_export_url, class: "wh-button", data: { turbo: false } %>
+      </div>
+      <div class="wh-panel wh-panel--danger wh-danger-row">
+        <div>
+          <h3 class="wh-panel__subtitle">Delete account</h3>
+          <p class="wh-danger-row__text">Permanently deletes your account. Shows exactly what happens to your organizations first.</p>
+        </div>
+        <%= link_to "Delete account…", new_account_deletion_url, class: "wh-button wh-button--danger" %>
+      </div>
+    </div>
+  </section>
+</div>

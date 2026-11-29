@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# Checks the project conventions RuboCop doesn't (lib/conventions.rb). Run by bin/ci and CI.
+require_relative "../lib/conventions"
+
+violations = Conventions.check(File.expand_path("..", __dir__))
+puts violations
+if violations.empty?
+  puts "Conventions: no problems"
+else
+  puts "", "Conventions: #{violations.size} #{violations.size == 1 ? "problem" : "problems"} (see CLAUDE.md)"
+  exit 1
+end

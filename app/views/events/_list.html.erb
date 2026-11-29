@@ -1,0 +1,38 @@
+<%# A read-only list of events (instant bins). Locals: events, selected (event or nil),
+    link (lambda: event → its URL), older_url (or nil), note (or nil). %>
+<nav class="wh-events__list" aria-label="Events" data-controller="whq-event-list">
+  <div class="wh-events__frame">
+    <div class="wh-events__header">
+      <span class="wh-live">Live</span>
+      <span class="wh-events__count"><%= older_url ? "#{events.size}+ events" : pluralize(events.size, "event") %></span>
+    </div>
+    <% if events.empty? %>
+      <p class="wh-empty-note">No webhooks yet. They appear here as they arrive.</p>
+    <% else %>
+      <ol role="list">
+        <% events.each do |event| %>
+          <li>
+            <%= link_to link.call(event), class: "wh-event-row",
+                        data: { turbo_frame: "event", turbo_action: "advance", action: "whq-event-list#select" },
+                        aria: { current: event.id == selected&.id ? "true" : nil } do %>
+              <span class="wh-event-row__title <%= "wh-event-row__title--id" unless event_typed?(event) %>"><%= event_title(event) %></span>
+              <% if event_typed?(event) %><code class="wh-event-row__id"><%= event.short_id %></code><% end %>
+              <span class="wh-event-row__meta">
+                <span class="wh-event-row__method"><%= event.http_method %></span>
+                /<%= event.path %><%= "?#{event.query_string}" if event.query_string.present? %> · <%= event_size(event.body_size) %>
+                <% if event.source %> · <%= event.source %><% end %>
+              </span>
+              <time class="wh-event-row__time" datetime="<%= event.received_at.iso8601 %>" title="<%= l(event.received_at, format: :with_zone) %>">
+                <%= short_time_ago(event.received_at) %>
+              </time>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+    <% if note %><p class="wh-events__retention"><%= note %></p><% end %>
+    <% if older_url %>
+      <%= link_to "Load older", older_url, class: "wh-button wh-button--block wh-button--small" %>
+    <% end %>
+  </div>
+</nav>

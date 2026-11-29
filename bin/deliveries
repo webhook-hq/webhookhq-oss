@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# Forwards webhooks to destinations (Forwarding::Dispatcher) until stopped with TERM or INT,
+# finishing requests in flight first. Run one or more alongside the web and event processes;
+# WHQ_DELIVERY_THREADS (default 25) sets how many requests each sends at once.
+require_relative "../config/environment"
+
+stopping = false
+%w[TERM INT].each { |signal| trap(signal) { stopping = true } }
+$stdout.sync = true
+puts "Forwarding deliveries (pid #{Process.pid})"
+Forwarding::Dispatcher.new.run(stop: -> { stopping })

@@ -1,0 +1,536 @@
+/* App page building blocks: page header, panels, lists, facts, empty states. */
+.wh-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--wh-margin);
+  margin-bottom: var(--wh-margin-lg);
+}
+
+.wh-page-header__eyebrow {
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-page-header__title {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading3);
+  line-height: var(--wh-line-height-heading3);
+}
+
+/* Several buttons in a page header stay together at its end. */
+.wh-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wh-margin-xs);
+}
+
+.wh-page-header__lead {
+  max-width: 56rem; /* a sentence or two, still a comfortable line length */
+  margin-top: var(--wh-margin-xxs);
+  color: var(--wh-color-text-secondary);
+}
+
+/* Panels, lists and page sections use the full width of the page; the fields inside forms keep a
+   readable width (.wh-form). Wizard-like pages opt into a narrow column with .wh-stack--narrow. */
+.wh-panel {
+  padding: var(--wh-padding-lg);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius-lg);
+  background: var(--wh-color-bg-container);
+}
+
+.wh-panel__title {
+  margin-bottom: var(--wh-margin);
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading5);
+}
+
+.wh-list {
+  overflow: hidden;
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: var(--wh-border-radius-lg);
+  background: var(--wh-color-bg-container);
+}
+
+.wh-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wh-margin-sm);
+  padding: var(--wh-padding-sm) var(--wh-padding);
+
+  & + & {
+    border-top: var(--wh-line-width) solid var(--wh-color-split);
+  }
+}
+
+.wh-list__title {
+  color: var(--wh-color-text-heading);
+  font-weight: var(--wh-font-weight-strong);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--wh-color-link-hover);
+  }
+}
+
+.wh-list__meta {
+  color: var(--wh-color-text-tertiary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+}
+
+.wh-list__actions {
+  display: flex;
+  gap: var(--wh-margin-xs);
+
+  form {
+    display: contents;
+  }
+}
+
+.wh-facts {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+  margin: 0;
+  padding-block: var(--wh-padding-sm);
+  border-block: var(--wh-line-width) solid var(--wh-color-split);
+  font-size: var(--wh-font-size-sm);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--wh-margin-sm);
+  }
+
+  dt {
+    flex-shrink: 0;
+    color: var(--wh-color-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--wh-font-weight-strong);
+    text-align: end;
+  }
+}
+
+.wh-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--wh-margin-xs);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--wh-padding-xl) var(--wh-padding-lg);
+  border: var(--wh-line-width) dashed var(--wh-color-border);
+  border-radius: var(--wh-border-radius-lg);
+  text-align: center;
+}
+
+.wh-empty__title {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading5);
+}
+
+.wh-empty__text {
+  color: var(--wh-color-text-secondary);
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--wh-border-radius-sm);
+  background: var(--wh-color-fill-tertiary);
+  font-size: 0.9em;
+}
+
+/* Page sections stacked with even spacing. */
+.wh-stack {
+  display: grid;
+  gap: var(--wh-margin-lg);
+
+  .wh-stack {
+    gap: var(--wh-margin-sm);
+  }
+}
+
+.wh-section-title {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading5);
+}
+
+.wh-tag {
+  display: inline-block;
+  padding: 0 var(--wh-padding-xs);
+  border: var(--wh-line-width) solid var(--wh-color-border);
+  border-radius: var(--wh-border-radius-sm);
+  background: var(--wh-color-fill-quaternary);
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+  font-weight: 500;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+/* A tag that's a link (like Ant Design's Tag when clickable): no underline, a quiet hover. */
+a.wh-tag {
+  text-decoration: none;
+  transition: color var(--wh-motion-duration-mid), border-color var(--wh-motion-duration-mid);
+
+  &:hover {
+    border-color: var(--wh-input-color-border);
+    color: var(--wh-color-text);
+  }
+
+  &:focus-visible {
+    outline: var(--wh-line-width-focus) solid var(--wh-color-primary-border);
+    outline-offset: 1px;
+  }
+}
+
+/* Tag colours are mixed with the text colour, so they stay readable in light and dark. */
+.wh-tag--owner {
+  border-color: var(--wh-color-primary-border);
+  background: var(--wh-color-primary-bg);
+  color: color-mix(in srgb, var(--wh-color-primary) 70%, var(--wh-color-text));
+}
+
+/* Outlined, not blue: colour is kept for meaning (decision 0018). Also marks "Forwarding to …". */
+.wh-tag--admin {
+  border-color: var(--wh-color-primary-border);
+  background: transparent;
+  color: var(--wh-color-text);
+}
+
+.wh-tag--expired {
+  border-color: var(--wh-color-error-border);
+  background: var(--wh-color-error-bg);
+  color: var(--wh-color-error-text);
+}
+
+/* A secret shown once, with a copy button (new access token). */
+.wh-token {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-margin-sm);
+  padding: var(--wh-padding-sm) var(--wh-padding);
+  border: var(--wh-line-width) dashed var(--wh-color-primary-border);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-primary-bg);
+
+  code {
+    flex: 1;
+    overflow-wrap: anywhere;
+    background: none;
+    font-family: var(--wh-font-family-code);
+  }
+}
+
+/* A block of code or a command. */
+.wh-code {
+  margin: var(--wh-margin-xxs) 0 0;
+  padding: var(--wh-padding-sm) var(--wh-padding);
+  overflow-x: auto;
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-fill-tertiary);
+  font-family: var(--wh-font-family-code);
+  font-size: var(--wh-font-size-sm);
+
+  code {
+    padding: 0;
+    background: none;
+  }
+}
+
+.wh-stack > .wh-empty {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* Destructive actions, e.g. deleting the organization. */
+.wh-panel--danger {
+  margin-top: var(--wh-margin-lg);
+  border-color: var(--wh-color-error-border);
+}
+
+/* What a destructive action will do, listed before confirming. */
+.wh-consequences {
+  display: grid;
+  gap: var(--wh-margin-sm);
+  margin: 0;
+  padding: var(--wh-padding);
+  border-radius: var(--wh-border-radius);
+  background: var(--wh-color-fill-quaternary);
+  font-size: var(--wh-font-size-sm);
+
+  dt {
+    color: var(--wh-color-text-heading);
+    font-weight: var(--wh-font-weight-strong);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--wh-color-text-secondary);
+  }
+}
+
+/* A destructive action in settings: what it does on the left, its button on the right. */
+.wh-danger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wh-margin);
+
+  .wh-panel__title {
+    margin-bottom: var(--wh-margin-xxs);
+  }
+}
+
+.wh-danger-row__text {
+  color: var(--wh-color-text-secondary);
+}
+
+/* Centred welcome card for signed-in users without an organization. */
+.wh-welcome {
+  display: grid;
+  gap: var(--wh-margin-lg);
+  width: 100%;
+  max-width: 32rem;
+  margin: calc(var(--wh-margin-xxl) * 1.5) auto 0;
+  padding: var(--wh-padding-xl);
+  border: var(--wh-line-width) solid var(--wh-color-border-secondary);
+  border-radius: calc(var(--wh-border-radius-lg) * 1.5);
+  background: var(--wh-color-bg-container);
+  box-shadow: var(--wh-box-shadow-tertiary);
+}
+
+.wh-welcome__header {
+  display: grid;
+  gap: var(--wh-margin-xxs);
+}
+
+.wh-welcome__title {
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size-heading3);
+  letter-spacing: -0.01em;
+}
+
+.wh-welcome__lead {
+  color: var(--wh-color-text-secondary);
+}
+
+.wh-welcome__section {
+  display: grid;
+  gap: var(--wh-margin-xs);
+
+  form {
+    display: contents;
+  }
+}
+
+.wh-welcome__note {
+  padding-top: var(--wh-padding);
+  border-top: var(--wh-line-width) solid var(--wh-color-split);
+  color: var(--wh-color-text-tertiary);
+  font-size: var(--wh-font-size-sm);
+}
+
+/* A panel following another on a settings page. */
+.wh-panel--spaced {
+  margin-top: var(--wh-margin-lg);
+}
+
+/* List rows: the text takes the room, actions stay beside it until the row is very narrow. */
+.wh-list__item > div:first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.wh-empty--wide {
+  max-width: 48rem;
+}
+
+/* A command with a copy button, e.g. the test webhook on an empty endpoint. */
+.wh-snippet {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+
+  .wh-code {
+    margin: 0;
+    padding-right: 5rem;
+    white-space: pre;
+  }
+
+  .wh-button {
+    position: absolute;
+    top: var(--wh-padding-xs);
+    right: var(--wh-padding-xs);
+  }
+
+  /* On phones the command scrolls sideways, so the button moves above it instead of covering it. */
+  @media (max-width: 40rem) {
+    display: grid;
+    gap: var(--wh-margin-xs);
+
+    .wh-code {
+      padding-right: var(--wh-padding);
+    }
+
+    .wh-button {
+      position: static;
+      order: -1;
+      justify-self: end;
+    }
+  }
+}
+
+/* Settings-style pages: a single column of panels. */
+.wh-stack--narrow {
+  max-width: 40rem;
+
+  .wh-panel--spaced,
+  .wh-panel--danger {
+    margin-top: 0;
+  }
+}
+
+.wh-panel__subtitle {
+  margin-bottom: var(--wh-margin-xs);
+  color: var(--wh-color-text-heading);
+  font-size: var(--wh-font-size);
+  font-weight: var(--wh-font-weight-strong);
+}
+
+.wh-form--spaced {
+  margin-top: var(--wh-margin);
+}
+
+/* A row that opens as a whole: the title link stretches over it; buttons stay clickable. */
+.wh-list__item--link {
+  position: relative;
+
+  &:hover {
+    background: var(--wh-color-fill-quaternary);
+  }
+
+  .wh-list__actions {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.wh-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Recent activity of an endpoint in the workspace list. */
+.wh-activity {
+  color: var(--wh-color-text-secondary);
+  font-size: var(--wh-font-size-sm);
+  text-align: right;
+
+  strong {
+    color: var(--wh-color-text);
+    font-weight: var(--wh-font-weight-strong);
+  }
+
+  span {
+    color: var(--wh-color-text-tertiary);
+  }
+}
+
+/* Long URLs and emails in lists wrap instead of pushing the row wider than the screen. */
+.wh-list__meta {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .wh-activity {
+    text-align: left;
+  }
+}
+
+/* A list inside a panel: no frame of its own. */
+.wh-list--flush {
+  margin-top: var(--wh-margin-sm);
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  .wh-list__item {
+    padding-inline: 0;
+  }
+
+  /* First in its panel (a settings section's intro has the heading): starts at the panel's padding. */
+  &:first-child {
+    margin-top: 0;
+
+    > .wh-list__item:first-child {
+      padding-top: 0;
+    }
+  }
+}
+
+/* Settings pages: each section's title and description on the left, its panels on the right,
+   using the full width; stacked on narrow screens. */
+.wh-settings {
+  display: grid;
+}
+
+.wh-settings__section {
+  display: grid;
+  grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--wh-margin-lg) var(--wh-margin-xxl);
+  padding-block: var(--wh-padding-xl);
+  border-top: var(--wh-line-width) solid var(--wh-color-split);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* An empty state beside the intro fills the column, like the panels and lists around it. */
+  > .wh-empty {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  @media (max-width: 62rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wh-settings__intro {
+  h2 {
+    color: var(--wh-color-text-heading);
+    font-size: var(--wh-font-size-heading5);
+  }
+
+  p {
+    margin-top: var(--wh-margin-xxs);
+    color: var(--wh-color-text-secondary);
+  }
+}
+
+.wh-settings__body {
+  display: grid;
+  gap: var(--wh-margin);
+
+  > .wh-panel--danger {
+    margin-top: 0;
+  }
+}
+
+.wh-settings__value {
+  padding-block: var(--wh-padding-xxs);
+  color: var(--wh-color-text);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-color-scheme="auto">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <body class="wh-app">
+    <header class="wh-header">
+      <div class="wh-topbar">
+        <%= link_to app_root_url, class: "wh-logo", aria: { label: "WebhookHQ" } do %>
+          <%= render "shared/logo" %>
+        <% end %>
+
+        <% if current_organization_for_shell %>
+          <span class="wh-topbar__divider" aria-hidden="true">/</span>
+          <%= render "shared/switcher", label: current_organization_for_shell.name, items: organization_switcher_items %>
+          <% if Current.workspace %>
+            <span class="wh-topbar__divider" aria-hidden="true">/</span>
+            <%= render "shared/switcher", label: Current.workspace.name, items: workspace_switcher_items %>
+          <% end %>
+        <% end %>
+
+        <div class="wh-topbar__end">
+          <%= render "shared/color_scheme" %>
+          <%= render "shared/switcher", label: current_user.name, items: account_menu_items, placement: "bottomRight" %>
+        </div>
+      </div>
+
+      <% if current_organization_for_shell %>
+        <nav class="wh-tabs" aria-label="<%= current_organization_for_shell.name %>">
+          <% shell_tabs.each do |tab| %>
+            <%= link_to tab[:label], tab[:url], class: "wh-tabs__link", aria: { current: tab[:current] ? "page" : nil } %>
+          <% end %>
+        </nav>
+      <% end %>
+      <%= render "shared/toasts" %>
+    </header>
+
+    <main class="wh-main">
+      <%= render "shared/flash_alerts" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

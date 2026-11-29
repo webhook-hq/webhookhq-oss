@@ -1,0 +1,38 @@
+# Scheduled jobs, run by Solid Queue's scheduler in bin/jobs (or inside Puma with
+# SOLID_QUEUE_IN_PUMA). Each says why it runs; spec/config/recurring_spec.rb checks that every
+# task is valid and its class exists.
+
+# Every environment that runs jobs.
+default: &default
+  # Creates the coming week's daily events and deliveries partitions; hourly, so a fresh database
+  # or a missed run is fixed within the hour.
+  event_partitions:
+    class: EventPartitionsJob
+    schedule: every hour
+  # Deletes events past the retention (WHQ_RETENTION_DAYS) and audit versions after a year.
+  event_retention:
+    class: EventRetentionJob
+    schedule: every day at 2am
+  # Closes CLI tunnels whose heartbeats stopped (Tunnel::STALE_AFTER).
+  tunnel_cleanup:
+    class: TunnelCleanupJob
+    schedule: every minute
+  # Deletes instant bins past their 7 days, with their events.
+  bin_cleanup:
+    class: BinCleanupJob
+    schedule: every hour at minute 20
+  # Stores the webhooks the ingest fallback kept (its queue and the local spool) while Postgres
+  # couldn't take them.
+  ingest_spool_replay:
+    class: IngestSpoolReplayJob
+    schedule: every minute
+
+development:
+  <<: *default
+
+production:
+  <<: *default
+  # Keeps solid_queue_jobs small: a finished job's row isn't needed once it has run.
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12

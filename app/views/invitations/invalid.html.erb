@@ -1,0 +1,8 @@
+<% content_for :title, "Invitation not found" %>
+
+<header class="wh-auth__header">
+  <h1 class="wh-auth__title">This invitation isn't valid</h1>
+  <p class="wh-auth__lead">It may have expired, been revoked or already been used. Ask whoever invited you to send a new one.</p>
+</header>
+
+<%= link_to "Go to WebhookHQ", app_root_url, class: "wh-button wh-button--primary wh-button--large wh-button--block" %>
