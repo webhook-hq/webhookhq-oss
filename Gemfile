@@ -28,7 +28,7 @@ gem "devise", "~> 5.0"
 
 # Sign in with Google, Microsoft and other OpenID Connect providers (configuration only), and with
 # GitHub, which has no OpenID Connect sign-in, over OAuth 2.0 [https://github.com/omniauth/omniauth]
-gem "omniauth", "~> 2.1"
+gem "omniauth", "~> 2.4"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "omniauth-github", "~> 2.0"
 gem "omniauth_openid_connect", "~> 0.8"
