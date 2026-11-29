@@ -46,7 +46,7 @@ gem "rqrcode", "~> 3.2"
 gem "solid_queue"
 
 # Valkey (Redis-compatible) for Action Cable pub/sub, Rails.cache and rate limits
-gem "redis", "~> 6.0"
+gem "redis", "~> 6.1"
 
 # Catch unsafe migrations before they lock tables in production
 gem "strong_migrations"
