@@ -109,4 +109,4 @@ gem "csv", "~> 3.3"
 
 
 # The MCP server (mcp.<domain>/v1/mcp): the official Ruby SDK, protocol 2026-07-28 (decision 0021)
-gem "mcp", "~> 1.10"
+gem "mcp", "~> 1.11"
