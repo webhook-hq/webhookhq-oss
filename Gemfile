@@ -5,7 +5,7 @@ gem "rails", "~> 8.1.4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Bundle JavaScript and CSS with Vite [https://vite-ruby.netlify.app]
@@ -28,7 +28,7 @@ gem "devise", "~> 5.0"
 
 # Sign in with Google, Microsoft and other OpenID Connect providers (configuration only), and with
 # GitHub, which has no OpenID Connect sign-in, over OAuth 2.0 [https://github.com/omniauth/omniauth]
-gem "omniauth", "~> 2.1"
+gem "omniauth", "~> 2.4"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "omniauth-github", "~> 2.0"
 gem "omniauth_openid_connect", "~> 0.8"
@@ -109,4 +109,4 @@ gem "csv", "~> 3.3"
 
 
 # The MCP server (mcp.<domain>/v1/mcp): the official Ruby SDK, protocol 2026-07-28 (decision 0021)
-gem "mcp", "~> 1.10"
+gem "mcp", "~> 1.14"
